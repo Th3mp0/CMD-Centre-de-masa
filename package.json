@@ -1,0 +1,33 @@
+{
+  "name": "calculator-centru-de-masa",
+  "version": "1.0.0",
+  "description": "Aplicatie Desktop pentru Calculul si Vizualizarea Centrului de Masa (2D)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "keywords": [
+    "center-of-mass",
+    "mechanics",
+    "upb",
+    "engineering",
+    "electron"
+  ],
+  "author": "Mecanica Tehnica",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.2.0",
+    "electron-builder": "^24.9.0"
+  },
+  "build": {
+    "appId": "ro.mecanica.cdm2d",
+    "productName": "Calculator Centru de Masa",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
