@@ -1,47 +1,71 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
-// Maintain window state
-let mainWindow;
+let mainWindow = null;
 
 function createWindow() {
-  mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 900,
+  const win = new BrowserWindow({
+    width: 1366,
+    height: 850,
     minWidth: 1024,
     minHeight: 700,
-    title: 'Calculator Centru de Masă (CDM 2D)',
-    icon: path.join(__dirname, 'icon.png'), // Add an icon.png file in the directory if desired
+    title: 'Calculator Centru de Masă (2D & 3D)',
+    show: false, // afișăm după prima randare, fără flash alb
+    backgroundColor: '#f1f5f9',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true
     }
   });
+  mainWindow = win;
 
-  // Load the single HTML file
-  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  win.setMenuBarVisibility(false);
+  win.once('ready-to-show', () => win.show());
+  win.on('closed', () => { mainWindow = null; });
 
-  // Remove standard menu bar for a clean native app look
-  Menu.setApplicationMenu(null);
+  // Un fișier tras peste fereastră sau un link ar înlocui aplicația: blocăm orice navigare din pagină
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  // Linkurile externe (http/https) se deschid în browserul sistemului, nu în ferestre Electron noi
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
 
-  mainWindow.on('closed', () => {
-    mainWindow = null;
+  const html2d3d = path.join(__dirname, 'calculator_centru_de_mas_2d_3d.html');
+  const htmlIndex = path.join(__dirname, 'index.html');
+
+  if (fs.existsSync(html2d3d)) {
+    win.loadFile(html2d3d);
+  } else {
+    win.loadFile(htmlIndex);
+  }
+}
+
+// O singură instanță: a doua pornire aduce în față fereastra existentă
+// (două instanțe ar scrie simultan în același localStorage)
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  app.whenReady().then(() => {
+    createWindow();
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow();
+      }
+    });
   });
 }
 
-// App Ready Event
-app.whenReady().then(() => {
-  createWindow();
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
-  });
-});
-
-// Quit when all windows are closed (except on macOS)
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
