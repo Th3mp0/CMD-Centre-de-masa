@@ -3,3 +3,5 @@ dist/
 out/
 .impeccable/
 salvari/
+builder-debug.yml
+builder-effective-config.yaml
