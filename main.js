@@ -12,7 +12,7 @@ function createWindow() {
     minHeight: 700,
     title: 'Calculator Centru de Masă (2D & 3D)',
     show: false, // afișăm după prima randare, fără flash alb
-    backgroundColor: '#f1f5f9',
+    backgroundColor: '#0c1322', // fundalul temei Dark (implicită)
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
