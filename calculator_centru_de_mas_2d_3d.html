@@ -27,22 +27,29 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        /* Formule offline: fracții cu linie orizontală, fără MathJax / KaTeX */
+        .formula { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 15px; line-height: 2.1; }
+        .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.2em; line-height: 1.25; }
+        .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.3em; }
+        .frac > span:last-child { padding: 0 0.3em; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
 
     <!-- Header / Navbar -->
-    <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-md shrink-0 select-none">
-        <div class="flex items-center gap-3">
-            <div class="p-2 bg-indigo-600 rounded-lg text-white font-bold">
+    <header class="bg-slate-900 text-white px-6 py-3 flex flex-wrap items-center justify-between gap-2 overflow-hidden shadow-md shrink-0 select-none">
+        <!-- basis-0 grow: titlul nu forțează trecerea pe rândul 2; butoanele coboară doar dacă nu încap singure -->
+        <div class="flex items-center gap-3 min-w-0 shrink basis-0 grow">
+            <div class="p-2 bg-indigo-600 rounded-lg text-white font-bold shrink-0">
                 <i class="fa-solid fa-cube text-xl" id="headerIcon"></i>
             </div>
-            <div>
-                <h1 class="font-bold text-lg leading-tight" id="headerTitle">Calculator Centru de Masă (CDM 2D)</h1>
-                <p class="text-xs text-slate-400" id="headerSubtitle">Verificare Analitică & Grafică - Mecanică Tehnică</p>
+            <!-- min-w-0: fără el blocul nu se îngustează și truncate nu are efect (textul intra sub butoane) -->
+            <div class="min-w-0">
+                <h1 class="font-bold text-lg leading-tight whitespace-nowrap truncate" id="headerTitle">Calculator Centru de Masă (CDM 2D)</h1>
+                <p class="text-xs text-slate-400 whitespace-nowrap truncate" id="headerSubtitle">Verificare Analitică & Grafică - Mecanică Tehnică</p>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
             <!-- Mode Switcher (2D / 3D) -->
             <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
                 <button id="btnMode2D" class="px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap bg-indigo-600 text-white transition shadow">
@@ -59,7 +66,7 @@
             <!-- Unit Selector -->
             <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700 text-xs">
                 <i class="fa-solid fa-ruler text-indigo-400"></i>
-                <span class="text-slate-300 font-medium hidden sm:inline">Unitate:</span>
+                <span class="text-slate-300 font-medium hidden 2xl:inline">Unitate:</span>
                 <select id="selUnit" class="bg-slate-900 text-white font-semibold rounded px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
                     <option value="m" selected>Metri (m)</option>
                     <option value="cm">Centimetri (cm)</option>
@@ -69,23 +76,30 @@
                 </select>
             </div>
 
-            <button id="btnUndo" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed" title="Anulează ultima acțiune (Ctrl+Z)">
+            <button id="btnUndo" class="px-2.5 py-1.5 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed" title="Anulează ultima acțiune (Ctrl+Z)">
                 <i class="fa-solid fa-rotate-left"></i> Undo
             </button>
             
-            <button id="btnRecalculate" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Recalculează forțat">
+            <button id="btnRecalculate" class="px-2.5 py-1.5 whitespace-nowrap bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Recalculează forțat">
                 <i class="fa-solid fa-arrows-rotate"></i> Recalculare
             </button>
 
-            <button id="btnExportFile" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Salvează proiect (.cdm)">
+            <button id="btnOpenFormulas" type="button" class="px-2.5 py-1.5 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center" title="Formulele matematice și fizice folosite în aplicație">
+                <i class="fa-solid fa-square-root-variable mr-1.5"></i> Formule
+            </button>
+
+            <button id="btnExportFile" class="px-2.5 py-1.5 whitespace-nowrap bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Salvează proiect (.cdm)">
                 <i class="fa-solid fa-download"></i> Salvează
             </button>
-            <button id="btnImportFile" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Deschide proiect (.cdm)">
+            <button id="btnExportPNG" type="button" title="Exportă imagine PNG cu rezultatele" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center whitespace-nowrap">
+                <i class="fa-solid fa-camera mr-1"></i> PNG
+            </button>
+            <button id="btnImportFile" class="px-2.5 py-1.5 whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Deschide proiect (.cdm)">
                 <i class="fa-solid fa-folder-open"></i> Deschide
             </button>
             <input type="file" id="fileInput" accept=".cdm,.json" class="hidden">
 
-            <button id="btnClearAll" class="px-3 py-1.5 bg-slate-800 hover:bg-red-700 text-slate-300 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center gap-1.5">
+            <button id="btnClearAll" class="px-2.5 py-1.5 whitespace-nowrap bg-slate-800 hover:bg-red-700 text-slate-300 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center gap-1.5">
                 <i class="fa-solid fa-trash-can"></i> Golire
             </button>
         </div>
@@ -95,7 +109,7 @@
     <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
 
         <!-- Left Controls Sidebar -->
-        <aside class="w-full md:w-96 bg-white border-r border-slate-200 flex flex-col h-full z-10 shrink-0">
+        <aside class="w-full md:w-96 bg-white border-r border-slate-200 flex flex-col h-full z-10 shrink-0 overflow-x-hidden">
             <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                 <h2 class="font-semibold text-slate-700 text-sm uppercase tracking-wider flex items-center gap-2">
                     <i class="fa-solid fa-layer-group text-indigo-600"></i> <span id="sidebarShapesTitle">Forme Geometrice 2D</span>
@@ -105,8 +119,18 @@
                 </button>
             </div>
 
+            <!-- Doar modul 3D: calcul cu densitate (masă) sau fără (volum) -->
+            <!-- Două rânduri: eticheta, apoi selectorul pe toată lățimea (încape mereu în sidebar) -->
+            <div id="densityToggleBar" class="hidden px-3 py-2 border-b border-slate-200 bg-amber-50/60 min-w-0">
+                <span class="text-xs font-medium text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-weight-hanging text-amber-600"></i> Calcul cu densitate (ρ)</span>
+                <div class="grid grid-cols-2 w-full mt-1.5 p-0.5 rounded-lg bg-white border border-slate-300 font-bold" role="group" aria-label="Calcul cu densitate">
+                    <button type="button" id="btnDensityOn" class="min-w-0 text-[11px] py-1 px-2 text-center truncate rounded-md transition" title="CDM fizic, ponderat cu masa m = ρ·V">Cu densitate (Masă)</button>
+                    <button type="button" id="btnDensityOff" class="min-w-0 text-[11px] py-1 px-2 text-center truncate rounded-md transition" title="CDM geometric, ponderat cu volumul V">Fără densitate (Volum)</button>
+                </div>
+            </div>
+
             <!-- List of Added Shapes -->
-            <div id="shapeList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+            <div id="shapeList" class="flex-1 min-w-0 overflow-y-auto p-3 space-y-2"></div>
 
             <!-- Global Result Cards -->
             <div class="p-4 border-t border-slate-200 bg-slate-900 text-white shrink-0">
@@ -117,19 +141,23 @@
                         <span id="resXc" class="text-lg font-bold text-amber-400">0.0000 m</span>
                     </div>
                     <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700">
-                        <span class="text-xs text-slate-400 block font-medium">y<sub>C</sub> (Vertical)</span>
+                        <span class="text-xs text-slate-400 block font-medium" id="lblYc">y<sub>C</sub> (Vertical)</span>
                         <span id="resYc" class="text-lg font-bold text-amber-400">0.0000 m</span>
                     </div>
                     <div id="cardZcContainer" class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 hidden">
-                        <span class="text-xs text-slate-400 block font-medium">z<sub>C</sub> (Adâncime/Înălțime)</span>
+                        <span class="text-xs text-slate-400 block font-medium">z<sub>C</sub> (Înălțime)</span>
                         <span id="resZc" class="text-lg font-bold text-amber-400">0.0000 m</span>
                     </div>
                     <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700">
                         <span class="text-xs text-slate-400 block font-medium" id="lblTotalMetricName">Suma Ariilor (&Sigma; A<sub>i</sub>)</span>
                         <span id="resTotalArea" class="text-sm font-semibold text-indigo-300">0.0000 m²</span>
                     </div>
+                    <div id="cardMassContainer" class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 col-span-2 hidden">
+                        <span class="text-xs text-slate-400 block font-medium">Masa Totală (&Sigma; m<sub>i</sub>)</span>
+                        <span id="resTotalMass" class="text-sm font-semibold text-rose-300">0.0000 kg</span>
+                    </div>
                     <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 col-span-2">
-                        <span class="text-xs text-slate-400 block font-medium">Momente Statice</span>
+                        <span class="text-xs text-slate-400 block font-medium" id="lblMomentsName">Momente Statice</span>
                         <span id="resMoments" class="text-xs font-mono text-emerald-400 block">S<sub>x</sub>: 0 | S<sub>y</sub>: 0</span>
                     </div>
                 </div>
@@ -178,7 +206,7 @@
             <!-- Context Menu for Shape Operations -->
             <div id="contextMenu" class="hidden fixed z-50 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl py-1.5 w-44 text-xs font-medium text-slate-700">
                 <button id="ctxToggleFix" class="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center gap-2">
-                    <i id="ctxFixIcon" class="fa-solid fa-lock text-amber-500"></i> <span id="ctxFixText">Fixează (Fix)</span>
+                    <i id="ctxFixIcon" class="fa-solid fa-lock text-amber-500"></i> <span id="ctxFixText">Fixează</span>
                 </button>
                 <button id="ctxEdit" class="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square text-indigo-500"></i> Editează
@@ -189,22 +217,21 @@
                 </button>
             </div>
 
-            <!-- Scale Indicator Overlay -->
-            <div id="scaleOverlay" class="absolute bottom-4 right-4 z-20 bg-slate-900/80 backdrop-blur-md text-white px-3 py-1.5 rounded-lg border border-slate-700/80 shadow-lg text-xs flex items-center gap-2 pointer-events-none select-none">
-                <i class="fa-solid fa-ruler-horizontal text-amber-400"></i>
-                <div class="flex flex-col text-right">
-                    <span id="scaleGridText" class="font-mono text-[11px]">1 pătrățel = 0.100 m</span>
-                    <span id="scaleRatioText" class="text-[10px] text-slate-400">Scară ecran: 1m = 220px</span>
+            <!-- 2D Canvas Container -->
+            <div class="flex-1 min-h-0 overflow-hidden relative w-full h-full cursor-grab active:cursor-grabbing" id="canvasContainer2D">
+                <canvas id="mainCanvas" class="w-full h-full block"></canvas>
+                <!-- Indicator de scară: ancorat în zona de desen 2D, nu mai poate acoperi tabelul de jos -->
+                <div id="scaleOverlay" class="absolute bottom-3 right-3 z-[15] bg-slate-900/80 backdrop-blur-md text-white px-3 py-1.5 rounded-lg border border-slate-700/80 shadow-lg text-xs flex items-center gap-2 pointer-events-none select-none">
+                    <i class="fa-solid fa-ruler-horizontal text-amber-400"></i>
+                    <div class="flex flex-col text-right">
+                        <span id="scaleGridText" class="font-mono text-[11px]">1 pătrățel = 0.100 m</span>
+                        <span id="scaleRatioText" class="text-[10px] text-slate-400">Scară ecran: 1m = 220px</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- 2D Canvas Container -->
-            <div class="flex-1 relative w-full h-full cursor-grab active:cursor-grabbing" id="canvasContainer2D">
-                <canvas id="mainCanvas" class="w-full h-full block"></canvas>
-            </div>
-
             <!-- 3D WebGL Viewport Container -->
-            <div class="flex-1 relative w-full h-full hidden" id="canvasContainer3D">
+            <div class="flex-1 min-h-0 overflow-hidden relative w-full h-full hidden" id="canvasContainer3D">
                 <div id="webglContainer" class="w-full h-full block"></div>
                 <div id="help3DPanel" class="hidden absolute top-16 left-4 z-20 bg-slate-900/80 backdrop-blur-md text-white pl-3 pr-8 py-2 rounded-xl text-xs border border-slate-700 select-none">
                     <button id="btnClose3DHelp" type="button" title="Închide" aria-label="Închide comenzile 3D" class="absolute top-1 right-1.5 w-5 h-5 rounded text-slate-300 hover:text-white hover:bg-slate-700 leading-none">&times;</button>
@@ -233,7 +260,7 @@
                         <button id="btnMaximizeTable" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold rounded-lg flex items-center gap-1.5 transition shadow-sm" title="Mărește tabelul">
                             <i class="fa-solid fa-expand"></i> <span>Mărește</span>
                         </button>
-                        <span class="text-xs text-slate-500 cursor-pointer" id="tableChevron"><i class="fa-solid fa-chevron-up"></i></span>
+                        <button type="button" class="px-2 py-1 rounded text-xs text-slate-500 hover:text-slate-800 hover:bg-slate-200 cursor-pointer" id="tableChevron" title="Ascunde tabel" aria-label="Ascunde tabel" aria-expanded="true" aria-controls="tableContainer"><i class="fa-solid fa-chevron-down"></i></button>
                     </div>
                 </div>
                 <div id="tableContainer" class="overflow-y-auto p-2 flex-1">
@@ -334,6 +361,18 @@
                             <option value="1" class="text-emerald-600">+ Plin (Se Adaugă)</option>
                             <option value="-1" class="text-rose-600">- Decupat / Gol (Se Scade)</option>
                         </select>
+                    </div>
+                </div>
+
+                <!-- Doar modul 3D: material și densitate (masa m = ρ·V) -->
+                <div id="materialSection3D" class="hidden p-3 bg-amber-50/60 border border-amber-200 rounded-xl grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="shapeMaterial" class="block text-xs font-semibold text-slate-600 mb-1">Material</label>
+                        <select id="shapeMaterial" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none font-medium"></select>
+                    </div>
+                    <div>
+                        <label for="shapeDensity" class="block text-xs font-semibold text-slate-600 mb-1">Densitate ρ (kg/m³)</label>
+                        <input type="number" id="shapeDensity" step="any" min="0.001" value="1000" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
                     </div>
                 </div>
 
@@ -566,6 +605,203 @@
         </div>
     </div>
 
+    <!-- Modal: Formule matematice și fizice -->
+    <div id="formulasModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="formulasModalTitle">
+        <div class="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden border border-slate-200 flex flex-col">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <h3 id="formulasModalTitle" class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-square-root-variable text-indigo-400"></i> Formule Matematice &amp; Fizice
+                </h3>
+                <button id="btnCloseFormulas" type="button" class="text-slate-400 hover:text-white transition text-xl" aria-label="Închide">&times;</button>
+            </div>
+            <div class="px-6 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center gap-2 shrink-0">
+                <div class="relative flex-1 min-w-[200px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="search" id="formulaSearchInput" placeholder="Caută formulă (ex. cilindru, tetraedru, densitate, triunghi)…" class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="flex flex-wrap gap-1" role="tablist">
+                    <button type="button" class="formula-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition" data-formula-tab="principles">Principii &amp; CDM</button>
+                    <button type="button" class="formula-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition" data-formula-tab="shapes2d">Forme 2D</button>
+                    <button type="button" class="formula-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition" data-formula-tab="shapes3d">Corpuri 3D</button>
+                    <button type="button" class="formula-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition" data-formula-tab="materials">Densități &rho;</button>
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 space-y-6 text-slate-700" id="formulasBody">
+                <section data-formula-panel="principles" class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Principii &amp; Centru de Masă</h4>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="arie moment static plan 2d">
+                            <h5 class="font-bold text-sm text-slate-800">Centru de masă 2D (ponderat cu aria)</h5>
+                            <div class="formula">
+                                x<sub>C</sub> = <span class="frac"><span>&sum; A<sub>i</sub>&middot;x<sub>i</sub></span><span>&sum; A<sub>i</sub></span></span>,&nbsp;&nbsp;
+                                y<sub>C</sub> = <span class="frac"><span>&sum; A<sub>i</sub>&middot;y<sub>i</sub></span><span>&sum; A<sub>i</sub></span></span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">A<sub>i</sub> cu semn (golurile au A<sub>i</sub> &lt; 0). Momentele statice afișate: S<sub>x</sub> = &sum; A<sub>i</sub>x<sub>i</sub>, S<sub>y</sub> = &sum; A<sub>i</sub>y<sub>i</sub>.</p>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="masa densitate volum fizic 3d">
+                            <h5 class="font-bold text-sm text-slate-800">Centru de masă 3D fizic (ponderat cu masa)</h5>
+                            <div class="formula">
+                                m<sub>i</sub> = sign<sub>i</sub>&middot;&rho;<sub>i</sub>&middot;V<sub>i</sub>,&nbsp;&nbsp; M = &sum; m<sub>i</sub><br>
+                                x<sub>C</sub> = <span class="frac"><span>&sum; m<sub>i</sub>x<sub>i</sub></span><span>&sum; m<sub>i</sub></span></span>,&nbsp;
+                                y<sub>C</sub> = <span class="frac"><span>&sum; m<sub>i</sub>y<sub>i</sub></span><span>&sum; m<sub>i</sub></span></span>,&nbsp;
+                                z<sub>C</sub> = <span class="frac"><span>&sum; m<sub>i</sub>z<sub>i</sub></span><span>&sum; m<sub>i</sub></span></span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">&rho; în kg/m³ și V în m³ &rArr; m în kg, indiferent de unitatea afișată. Dacă |M| &le; 10<sup>&minus;12</sup> kg, centrul de masă este nedefinit.</p>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="placi spatiu rotatie euler plan xy xz yz hibrid">
+                            <h5 class="font-bold text-sm text-slate-800">Mod hibrid „2D în 3D” (plăci plane în spațiu)</h5>
+                            <div class="formula">
+                                C<sub>i</sub> = P<sub>ref</sub> + &Delta;u&middot;<b>ê</b><sub>u</sub>′ + &Delta;v&middot;<b>ê</b><sub>v</sub>′,&nbsp;&nbsp; <b>ê</b>′ = R<sub>z</sub>(&gamma;)&middot;R<sub>y</sub>(&beta;)&middot;R<sub>x</sub>(&alpha;)&middot;<b>ê</b><br>
+                                x<sub>C</sub> = <span class="frac"><span>&sum; A<sub>i</sub>x<sub>i</sub></span><span>&sum; A<sub>i</sub></span></span> (analog y<sub>C</sub>, z<sub>C</sub>)
+                            </div>
+                            <p class="text-[11px] text-slate-500">(&Delta;u, &Delta;v) = centrul local din formula 2D cu referința în origine. Axe plan: XY &rarr; ê<sub>u</sub> = (1,0,0), ê<sub>v</sub> = (0,1,0); XZ &rarr; (1,0,0), (0,0,1); YZ &rarr; (0,1,0), (0,0,1). Rotațiile Euler se aplică în ordinea x &rarr; y &rarr; z.</p>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="semn decupaj gaura gol plin">
+                            <h5 class="font-bold text-sm text-slate-800">Convenția semnelor (decupaje / găuri)</h5>
+                            <div class="formula">
+                                sign = +1 (plin),&nbsp;&nbsp; sign = &minus;1 (gol / decupaj)<br>
+                                A<sub>i,ef</sub> = sign&middot;A<sub>i</sub>,&nbsp;&nbsp; V<sub>i,ef</sub> = sign&middot;V<sub>i</sub>,&nbsp;&nbsp; m<sub>i,ef</sub> = sign&middot;&rho;<sub>i</sub>&middot;V<sub>i</sub>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Golurile își scad aria / masa și momentul static din sume.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section data-formula-panel="shapes2d" class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Forme 2D — arie A și centru local (x<sub>c</sub>, y<sub>c</sub>)</h4>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Dreptunghi</h5>
+                            <p class="text-[11px] text-slate-500">Referință (x, y): colțul stânga-jos; lățime b, înălțime h.</p>
+                            <div class="formula">A = b&middot;h,&nbsp;&nbsp; x<sub>c</sub> = x + <span class="frac"><span>b</span><span>2</span></span>,&nbsp;&nbsp; y<sub>c</sub> = y + <span class="frac"><span>h</span><span>2</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Triunghi dreptunghic</h5>
+                            <p class="text-[11px] text-slate-500">Referință: colțul stânga-jos al dreptunghiului b × h care îl încadrează; unghiul drept în colțul ales.</p>
+                            <div class="formula">A = <span class="frac"><span>b&middot;h</span><span>2</span></span>,&nbsp;&nbsp; x<sub>c</sub> = x + <span class="frac"><span>b</span><span>3</span></span> (unghi stânga) / x + <span class="frac"><span>2b</span><span>3</span></span> (unghi dreapta)<br>y<sub>c</sub> = y + <span class="frac"><span>h</span><span>3</span></span> (unghi jos) / y + <span class="frac"><span>2h</span><span>3</span></span> (unghi sus)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Triunghi echilateral</h5>
+                            <p class="text-[11px] text-slate-500">Referință: capătul stâng al bazei; latura a.</p>
+                            <div class="formula">h = <span class="frac"><span>a&radic;3</span><span>2</span></span>,&nbsp;&nbsp; A = <span class="frac"><span>a²&radic;3</span><span>4</span></span>,&nbsp;&nbsp; x<sub>c</sub> = x + <span class="frac"><span>a</span><span>2</span></span>,&nbsp;&nbsp; y<sub>c</sub> = y + <span class="frac"><span>h</span><span>3</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Triunghi isoscel</h5>
+                            <p class="text-[11px] text-slate-500">Referință: capătul stâng al bazei; baza b, latura egală a.</p>
+                            <div class="formula">h = &radic;(a² &minus; b²/4),&nbsp;&nbsp; A = <span class="frac"><span>b&middot;h</span><span>2</span></span>,&nbsp;&nbsp; x<sub>c</sub> = x + <span class="frac"><span>b</span><span>2</span></span>,&nbsp;&nbsp; y<sub>c</sub> = y + <span class="frac"><span>h</span><span>3</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Triunghi oarecare (3 vârfuri)</h5>
+                            <p class="text-[11px] text-slate-500">Vârfuri absolute X<sub>k</sub> = x + x<sub>k</sub>, Y<sub>k</sub> = y + y<sub>k</sub> (k = 1, 2, 3).</p>
+                            <div class="formula">A = <span class="frac"><span>|X<sub>1</sub>(Y<sub>2</sub>&minus;Y<sub>3</sub>) + X<sub>2</sub>(Y<sub>3</sub>&minus;Y<sub>1</sub>) + X<sub>3</sub>(Y<sub>1</sub>&minus;Y<sub>2</sub>)|</span><span>2</span></span><br>x<sub>c</sub> = <span class="frac"><span>X<sub>1</sub>+X<sub>2</sub>+X<sub>3</sub></span><span>3</span></span>,&nbsp;&nbsp; y<sub>c</sub> = <span class="frac"><span>Y<sub>1</sub>+Y<sub>2</sub>+Y<sub>3</sub></span><span>3</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="cerc">
+                            <h5 class="font-bold text-sm text-slate-800">Sfert de cerc</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul cercului; rază R; semnele urmează cadranul (Q1: +,+; Q2: &minus;,+; Q3: &minus;,&minus;; Q4: +,&minus;).</p>
+                            <div class="formula">A = <span class="frac"><span>&pi;R²</span><span>4</span></span>,&nbsp;&nbsp; x<sub>c</sub> = x &plusmn; <span class="frac"><span>4R</span><span>3&pi;</span></span>,&nbsp;&nbsp; y<sub>c</sub> = y &plusmn; <span class="frac"><span>4R</span><span>3&pi;</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="cerc">
+                            <h5 class="font-bold text-sm text-slate-800">Semicerc</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul cercului; rază R; orientare Q1 sus, Q2 stânga, Q3 jos, Q4 dreapta.</p>
+                            <div class="formula">A = <span class="frac"><span>&pi;R²</span><span>2</span></span>,&nbsp;&nbsp; d = <span class="frac"><span>4R</span><span>3&pi;</span></span><br>Q1: (x, y + d)&nbsp; Q2: (x &minus; d, y)&nbsp; Q3: (x, y &minus; d)&nbsp; Q4: (x + d, y)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Cerc complet</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul cercului; rază R.</p>
+                            <div class="formula">A = &pi;R²,&nbsp;&nbsp; x<sub>c</sub> = x,&nbsp;&nbsp; y<sub>c</sub> = y</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section data-formula-panel="shapes3d" class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Corpuri 3D — volum V și centru local (x<sub>c</sub>, y<sub>c</sub>, z<sub>c</sub>)</h4>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="paralelipiped cub">
+                            <h5 class="font-bold text-sm text-slate-800">Cuboid (paralelipiped)</h5>
+                            <p class="text-[11px] text-slate-500">Referință (x, y, z): colțul minim; w pe x, d pe y, h pe z.</p>
+                            <div class="formula">V = w&middot;d&middot;h,&nbsp;&nbsp; C = (x + <span class="frac"><span>w</span><span>2</span></span>, y + <span class="frac"><span>d</span><span>2</span></span>, z + <span class="frac"><span>h</span><span>2</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Cilindru</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei inferioare; rază R, înălțime h.</p>
+                            <div class="formula">V = &pi;R²h,&nbsp;&nbsp; C = (x, y, z + <span class="frac"><span>h</span><span>2</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Sferă</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul sferei; rază R.</p>
+                            <div class="formula">V = <span class="frac"><span>4</span><span>3</span></span>&pi;R³,&nbsp;&nbsp; C = (x, y, z)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Con</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei; rază R, înălțime h.</p>
+                            <div class="formula">V = <span class="frac"><span>&pi;R²h</span><span>3</span></span>,&nbsp;&nbsp; C = (x, y, z + <span class="frac"><span>h</span><span>4</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Prismă triunghiulară dreptunghică</h5>
+                            <p class="text-[11px] text-slate-500">Referință: colțul cu unghi drept al bazei inferioare; catete w (x), d (y), înălțime h.</p>
+                            <div class="formula">V = <span class="frac"><span>w&middot;d&middot;h</span><span>2</span></span>,&nbsp;&nbsp; C = (x + <span class="frac"><span>w</span><span>3</span></span>, y + <span class="frac"><span>d</span><span>3</span></span>, z + <span class="frac"><span>h</span><span>2</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Prismă regulată (n laturi)</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei inferioare; latura a, n ∈ {3, 6, 8}, înălțime h.</p>
+                            <div class="formula">V = <span class="frac"><span>n&middot;a²</span><span>4&middot;tan(&pi;/n)</span></span>&middot;h,&nbsp;&nbsp; C = (x, y, z + <span class="frac"><span>h</span><span>2</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Piramidă dreaptă (bază dreptunghiulară)</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei; bază w × d, înălțime h.</p>
+                            <div class="formula">V = <span class="frac"><span>w&middot;d&middot;h</span><span>3</span></span>,&nbsp;&nbsp; C = (x, y, z + <span class="frac"><span>h</span><span>4</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Tetraedru regulat</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei triunghiulare; muchia a.</p>
+                            <div class="formula">h = <span class="frac"><span>a&radic;6</span><span>3</span></span>,&nbsp;&nbsp; V = <span class="frac"><span>a³&radic;2</span><span>12</span></span>,&nbsp;&nbsp; C = (x, y, z + <span class="frac"><span>h</span><span>4</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                            <h5 class="font-bold text-sm text-slate-800">Tetraedru oarecare (4 vârfuri)</h5>
+                            <p class="text-[11px] text-slate-500">Vârfuri absolute P<sub>k</sub> = (x + x<sub>k</sub>, y + y<sub>k</sub>, z + z<sub>k</sub>), k = 1…4.</p>
+                            <div class="formula">V = <span class="frac"><span>|det(P<sub>2</sub>&minus;P<sub>1</sub>, P<sub>3</sub>&minus;P<sub>1</sub>, P<sub>4</sub>&minus;P<sub>1</sub>)|</span><span>6</span></span>,&nbsp;&nbsp; C = <span class="frac"><span>P<sub>1</sub>+P<sub>2</sub>+P<sub>3</sub>+P<sub>4</sub></span><span>4</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="emisfera sfera">
+                            <h5 class="font-bold text-sm text-slate-800">Semisferă</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul cercului de bază; rază R; cupola în sus (+) sau în jos (&minus;).</p>
+                            <div class="formula">V = <span class="frac"><span>2</span><span>3</span></span>&pi;R³,&nbsp;&nbsp; C = (x, y, z &plusmn; <span class="frac"><span>3R</span><span>8</span></span>)</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="con">
+                            <h5 class="font-bold text-sm text-slate-800">Trunchi de con</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei inferioare; raze R (jos), r (sus), înălțime h.</p>
+                            <div class="formula">V = <span class="frac"><span>&pi;h</span><span>3</span></span>(R² + Rr + r²),&nbsp;&nbsp; z<sub>c</sub> = z + <span class="frac"><span>h</span><span>4</span></span>&middot;<span class="frac"><span>R² + 2Rr + 3r²</span><span>R² + Rr + r²</span></span>,&nbsp; x<sub>c</sub> = x, y<sub>c</sub> = y</div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="piramida">
+                            <h5 class="font-bold text-sm text-slate-800">Trunchi de piramidă</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul bazei inferioare w × d; bază superioară w<sub>s</sub> × d<sub>s</sub>; înălțime h.</p>
+                            <div class="formula">a<sub>0</sub> = w&middot;d,&nbsp; a<sub>1</sub> = w(d<sub>s</sub>&minus;d) + d(w<sub>s</sub>&minus;w),&nbsp; a<sub>2</sub> = (w<sub>s</sub>&minus;w)(d<sub>s</sub>&minus;d)<br>V = h&middot;(a<sub>0</sub> + <span class="frac"><span>a<sub>1</sub></span><span>2</span></span> + <span class="frac"><span>a<sub>2</sub></span><span>3</span></span>),&nbsp;&nbsp; z<sub>c</sub> = z + h&middot;<span class="frac"><span>a<sub>0</sub>/2 + a<sub>1</sub>/3 + a<sub>2</sub>/4</span><span>a<sub>0</sub> + a<sub>1</sub>/2 + a<sub>2</sub>/3</span></span></div>
+                        </div>
+                        <div class="formula-card bg-white border border-slate-200 rounded-xl p-4 shadow-sm" data-kw="inel pappus guldin">
+                            <h5 class="font-bold text-sm text-slate-800">Tor</h5>
+                            <p class="text-[11px] text-slate-500">Referință: centrul geometric; R = raza principală, r = raza secțiunii tubului (Pappus–Guldin).</p>
+                            <div class="formula">V = 2&pi;²&middot;R&middot;r²,&nbsp;&nbsp; C = (x, y, z)</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section data-formula-panel="materials" class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Densități materiale (&rho;) — mod 3D</h4>
+                    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-100 text-slate-600">
+                                <tr><th class="p-2.5 font-semibold">Material</th><th class="p-2.5 font-semibold">Categorie</th><th class="p-2.5 font-semibold text-right">&rho; (kg/m³)</th><th class="p-2.5 font-semibold text-right">&rho; (g/cm³)</th></tr>
+                            </thead>
+                            <tbody id="formulaMaterialsBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <p class="text-[11px] text-slate-500">1 g/cm³ = 1000 kg/m³. „Personalizat” acceptă orice &rho; &gt; 0.</p>
+                </section>
+
+                <p id="formulasNoResults" class="hidden text-center text-sm text-slate-500 py-8">Nicio formulă nu se potrivește căutării.</p>
+            </div>
+        </div>
+    </div>
+
     <script>
         let currentMode = '2D'; // '2D' or '3D'
         let shapes = {
@@ -629,6 +865,45 @@
             return value / Math.pow(getUnitFactor(), pow);
         }
 
+        // --- Materiale 3D: densități în kg/m³ (volumul intern e în m³, deci m = ρ·V iese direct în kg) ---
+        const DEFAULT_DENSITY_3D = 1000;
+        const MASS_EPS_3D = 1e-12; // |Σ m| sub acest prag (kg): CDM nedefinit
+        // Comutator 3D: true = CDM ponderat cu masa (ρ·V); false = centroid de volum, ca înainte de densități
+        let isDensityEnabled = true;
+        try { isDensityEnabled = localStorage.getItem('cdm_use_density') !== 'false'; } catch (err) { /* stocare indisponibilă: implicit activ */ }
+        const MATERIAL_CATEGORIES_3D = {
+            ref: 'Referință', metal: 'Metale & Aliaje', build: 'Construcții & Minerale',
+            polymer: 'Polimeri & Elastomeri', wood: 'Lemn & Altele', custom: 'Personalizat'
+        };
+        const MATERIALS_3D = {
+            homogeneous:         { name: 'Omogen / Referință standard', cat: 'ref',     rho: 1000 },
+            steel_carbon:        { name: 'Oțel carbon / construcții',   cat: 'metal',   rho: 7850 },
+            steel_stainless:     { name: 'Oțel inoxidabil (Inox 304)',  cat: 'metal',   rho: 8000 },
+            cast_iron:           { name: 'Fontă cenușie',               cat: 'metal',   rho: 7200 },
+            aluminum:            { name: 'Aluminiu (Al 6061)',          cat: 'metal',   rho: 2700 },
+            copper:              { name: 'Cupru pur',                   cat: 'metal',   rho: 8960 },
+            brass:               { name: 'Alamă (CuZn)',                cat: 'metal',   rho: 8500 },
+            titanium:            { name: 'Titan (Ti-6Al-4V)',           cat: 'metal',   rho: 4430 },
+            lead:                { name: 'Plumb',                       cat: 'metal',   rho: 11340 },
+            concrete:            { name: 'Beton simplu',                cat: 'build',   rho: 2400 },
+            reinforced_concrete: { name: 'Beton armat',                 cat: 'build',   rho: 2500 },
+            brick:               { name: 'Cărămidă plină',              cat: 'build',   rho: 1800 },
+            glass:               { name: 'Sticlă (Soda-Lime)',          cat: 'build',   rho: 2500 },
+            granite:             { name: 'Granit',                      cat: 'build',   rho: 2750 },
+            pvc:                 { name: 'PVC rigid',                   cat: 'polymer', rho: 1400 },
+            abs:                 { name: 'ABS (imprimare 3D)',          cat: 'polymer', rho: 1050 },
+            pla:                 { name: 'PLA (imprimare 3D)',          cat: 'polymer', rho: 1240 },
+            nylon:               { name: 'Poliamidă (Nylon PA6)',       cat: 'polymer', rho: 1140 },
+            rubber:              { name: 'Cauciuc industrial',          cat: 'polymer', rho: 1100 },
+            oak:                 { name: 'Lemn de stejar (uscat)',      cat: 'wood',    rho: 750 },
+            pine:                { name: 'Lemn de pin / brad (uscat)',  cat: 'wood',    rho: 520 },
+            custom:              { name: 'Personalizat (Custom)',       cat: 'custom',  rho: null }
+        };
+        const isPresetMaterial3D = (key) => Object.hasOwn(MATERIALS_3D, key) && key !== 'custom';
+        const materialName3D = (s) => isPresetMaterial3D(s.material) ? MATERIALS_3D[s.material].name : 'Personalizat';
+        const fmtKg = (v) => (v === 0 || Math.abs(v) >= 0.001) ? v.toFixed(4) : v.toExponential(3);
+        const fmtRho = (v) => String(Number(v.toFixed(3)));
+
         // --- Validare date externe (import .cdm, localStorage) ---
         const SHAPE_TYPES = {
             '2D': ['rectangle', 'right_triangle', 'equilateral_triangle', 'isosceles_triangle', 'general_triangle', 'quarter_circle', 'half_circle', 'full_circle'],
@@ -652,6 +927,11 @@
             [...POSITION_FIELDS, ...DIM_FIELDS, ...OFFSET_FIELDS].forEach(k => { if (typeof s[k] === 'number') s[k] = cleanFloat(s[k]); });
             return s;
         }
+
+        // Badge stare piesă (sidebar + tabelul de jos + #tableModal)
+        const lockBadge = (locked) => locked
+            ? '<span class="text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 rounded font-semibold inline-flex items-center gap-1"><i class="fa-solid fa-lock text-[9px]"></i> Fixat</span>'
+            : '<span class="text-[10px] bg-slate-100 text-slate-600 border border-slate-200 px-1.5 rounded font-semibold">Liber</span>';
 
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -688,6 +968,13 @@
                 if (mode === '3D') {
                     s.sides = [3, 6, 8].includes(Number(raw.sides)) ? Number(raw.sides) : 6;
                     s.hemiDir = raw.hemiDir === 'DOWN' ? 'DOWN' : 'UP';
+                    // Proiecte vechi fără material: omogen 1000 kg/m³. Densitate validă diferită de materialul ales => personalizat.
+                    const rho = raw.density;
+                    const hasRho = typeof rho === 'number' && Number.isFinite(rho) && rho > 0;
+                    const preset = isPresetMaterial3D(raw.material) ? MATERIALS_3D[raw.material] : null;
+                    if (hasRho) { s.density = rho; s.material = preset && preset.rho === rho ? raw.material : 'custom'; }
+                    else if (preset) { s.density = preset.rho; s.material = raw.material; }
+                    else { s.density = DEFAULT_DENSITY_3D; s.material = 'homogeneous'; }
                 }
                 if (mode === '2D3D') {
                     s.plane2D3D = ['XY', 'XZ', 'YZ'].includes(raw.plane2D3D) ? raw.plane2D3D : 'XY';
@@ -763,6 +1050,11 @@
             document.getElementById('canvasContainer3D').classList.toggle('hidden', !is3D);
 
             document.getElementById('cardZcContainer').classList.toggle('hidden', !is3D);
+            document.getElementById('lblYc').innerHTML = is3D ? 'y<sub>C</sub> (Adâncime)' : 'y<sub>C</sub> (Vertical)';
+            const massMode = mode === '3D' && isDensityEnabled;
+            document.getElementById('densityToggleBar').classList.toggle('hidden', mode !== '3D');
+            document.getElementById('cardMassContainer').classList.toggle('hidden', !massMode);
+            document.getElementById('lblMomentsName').textContent = massMode ? 'Momente Statice de Masă' : 'Momente Statice';
             // Doar modul 3D pur lucrează cu volume; 2D și 2D3D lucrează cu arii
             document.getElementById('lblTotalMetricName').textContent = mode === '3D' ? `Suma Volumelor (\u03a3 V\u209c)` : `Suma Ariilor (\u03a3 A\u209c)`;
 
@@ -778,40 +1070,43 @@
             const modalCalcTableFoot = document.getElementById('modalCalcTableFoot');
 
             if (is3D) {
-                tableTitleText.textContent = 'Tabel de Calcul Detaliat (Momente Statice 3D Volume)';
+                // 3D cu densitate: material / ρ / masă și momente de masă (kg·unitate); fără densitate: structura originală pe volum.
+                // 2D3D suprascrie mai jos cu arii.
+                const md = mode === '3D' && isDensityEnabled;
+                tableTitleText.textContent = md ? 'Tabel de Calcul Detaliat (Momente Statice de Masă 3D)' : 'Tabel de Calcul Detaliat (Momente Statice 3D Volume)';
                 calcTableHeader.innerHTML = `
                     <tr>
                         <th class="p-2 font-semibold">#</th>
                         <th class="p-2 font-semibold">Nume / Tip</th>
+                        ${md ? '<th class="p-2 font-semibold">Material</th>' : ''}
                         <th class="p-2 font-semibold">Stare</th>
                         <th class="p-2 font-semibold">Semn</th>
                         <th class="p-2 font-semibold">V<sub>i</sub> (<span class="unit-vol">m³</span>)</th>
+                        ${md ? '<th class="p-2 font-semibold">&rho;<sub>i</sub> (kg/m³)</th><th class="p-2 font-semibold">m<sub>i</sub> (kg)</th>' : ''}
                         <th class="p-2 font-semibold">x<sub>i</sub> (<span class="unit-len">m</span>)</th>
                         <th class="p-2 font-semibold">y<sub>i</sub> (<span class="unit-len">m</span>)</th>
                         <th class="p-2 font-semibold">z<sub>i</sub> (<span class="unit-len">m</span>)</th>
+                        ${md ? `
+                        <th class="p-2 font-semibold">m<sub>i</sub>&middot;x<sub>i</sub> (kg&middot;<span class="unit-len">m</span>)</th>
+                        <th class="p-2 font-semibold">m<sub>i</sub>&middot;y<sub>i</sub> (kg&middot;<span class="unit-len">m</span>)</th>
+                        <th class="p-2 font-semibold">m<sub>i</sub>&middot;z<sub>i</sub> (kg&middot;<span class="unit-len">m</span>)</th>` : `
                         <th class="p-2 font-semibold">V<sub>i</sub>&middot;x<sub>i</sub></th>
                         <th class="p-2 font-semibold">V<sub>i</sub>&middot;y<sub>i</sub></th>
-                        <th class="p-2 font-semibold">V<sub>i</sub>&middot;z<sub>i</sub></th>
+                        <th class="p-2 font-semibold">V<sub>i</sub>&middot;z<sub>i</sub></th>`}
                     </tr>`;
                 modalCalcTableHeader.innerHTML = calcTableHeader.innerHTML;
-                calcTableFoot.innerHTML = `
+                const foot3D = (p, pre) => `
                     <tr>
-                        <td colspan="4" class="p-2 text-right">TOTAL (&Sigma;):</td>
-                        <td id="tblSumV" class="p-2">0.0000</td>
-                        <td colspan="3" class="p-2"></td>
-                        <td id="tblSumVx" class="p-2 text-emerald-700">0.0000</td>
-                        <td id="tblSumVy" class="p-2 text-emerald-700">0.0000</td>
-                        <td id="tblSumVz" class="p-2 text-emerald-700">0.0000</td>
+                        <td colspan="${md ? 5 : 4}" class="${p} text-right">TOTAL (&Sigma;):</td>
+                        <td id="${pre}SumV" class="${p}">0.0000</td>
+                        ${md ? `<td class="${p}"></td><td id="${pre}SumM" class="${p} text-rose-700">0.0000</td>` : ''}
+                        <td colspan="3" class="${p}"></td>
+                        <td id="${pre}SumVx" class="${p} text-emerald-700">0.0000</td>
+                        <td id="${pre}SumVy" class="${p} text-emerald-700">0.0000</td>
+                        <td id="${pre}SumVz" class="${p} text-emerald-700">0.0000</td>
                     </tr>`;
-                modalCalcTableFoot.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="p-3 text-right">TOTAL (&Sigma;):</td>
-                        <td id="modalTblSumV" class="p-3">0.0000</td>
-                        <td colspan="3" class="p-3"></td>
-                        <td id="modalTblSumVx" class="p-3 text-emerald-700">0.0000</td>
-                        <td id="modalTblSumVy" class="p-3 text-emerald-700">0.0000</td>
-                        <td id="modalTblSumVz" class="p-3 text-emerald-700">0.0000</td>
-                    </tr>`;
+                calcTableFoot.innerHTML = foot3D('p-2', 'tbl');
+                modalCalcTableFoot.innerHTML = foot3D('p-3', 'modalTbl');
 
                 if (mode === '2D3D') {
                     // Plăci în spațiu: arii (m²), coloană „Plan”; ID-urile totalurilor sunt aceleași ca în 3D (tblSumV*), scrise de updateApp
@@ -906,7 +1201,8 @@
             camera.position.set(5, 5, 5);
 
             try {
-                renderer = new THREE.WebGLRenderer({ antialias: true });
+                // preserveDrawingBuffer: exportul PNG poate citi canvas-ul WebGL
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
             } catch (err) {
                 console.error(err);
                 threeJsFailed = true;
@@ -1032,12 +1328,17 @@
                 const c = document.createElement('canvas');
                 c.width = 128; c.height = 64;
                 const ctx = c.getContext('2d');
-                ctx.font = 'bold 40px Segoe UI, sans-serif';
+                const css = '#' + color.toString(16).padStart(6, '0');
+                // Pastilă albă cu bordură în culoarea axei: linia axei trece pe sub etichetă, nu prin text
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.3)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                ctx.beginPath(); ctx.roundRect(8, 8, 112, 48, 24); ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.lineWidth = 3; ctx.strokeStyle = css; ctx.stroke();
+                ctx.font = 'bold 34px Segoe UI, sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-                ctx.strokeText(text, 64, 32);
-                ctx.fillStyle = '#' + color.toString(16).padStart(6, '0');
-                ctx.fillText(text, 64, 32);
+                ctx.fillStyle = css;
+                ctx.fillText(text, 64, 33);
                 const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
                 sp.scale.set(0.8, 0.4, 1);
                 sp.position.copy(at);
@@ -1091,6 +1392,8 @@
 
         // Clear 3D meshes from scene (și eliberează memoria GPU)
         let active3DMeshes = [];
+        let localLabelSprites = []; // etichetele C1, C2… (în scenă, nu copii ai pieselor: rămân mereu deasupra lui C_i)
+        let comProjection3D = null; // proiecțiile lui C (linii + inel la sol), recreate la fiecare reconstruire
         function clear3DSceneMeshes() {
             active3DMeshes.forEach(mesh => {
                 scene.remove(mesh);
@@ -1102,6 +1405,13 @@
             });
             active3DMeshes = [];
             cdmMarker3D = null;
+            comProjection3D = null; // grupul e în active3DMeshes: eliberat mai sus
+            localLabelSprites.forEach(sp => {
+                scene.remove(sp);
+                sp.material.map.dispose();
+                sp.material.dispose();
+            });
+            localLabelSprites = [];
         }
 
         // Project File Operations
@@ -1114,6 +1424,7 @@
             const projectData = {
                 version: '2.0',
                 unit: currentUnit,
+                useDensity3D: isDensityEnabled,
                 createdAt: new Date().toISOString(),
                 shapes2D: shapes['2D'],
                 shapes3D: shapes['3D'],
@@ -1181,6 +1492,9 @@
                     const sel = document.getElementById('selUnit');
                     if (sel) sel.value = currentUnit;
                 }
+
+                // Fișierele vechi nu au useDensity3D: setarea curentă rămâne neschimbată
+                if (typeof data.useDensity3D === 'boolean') toggleDensityMode(data.useDensity3D);
 
                 resetView();
                 updateApp(false);
@@ -1532,9 +1846,16 @@
                 }
 
                 const effectiveMetric = metric * sign;
+                // Masa peste volumul geometric: V în m³ (intern), ρ în kg/m³ => m în kg; semnul scade golurile
+                const rho = (typeof s.density === 'number' && s.density > 0) ? s.density : DEFAULT_DENSITY_3D;
+                const mass = metric * rho;
+                const massEffective = mass * sign;
+                const finM = (v) => Number.isFinite(v) ? v : 0;
                 return {
                     metricRaw: metric,
                     metricEffective: effectiveMetric,
+                    rho, mass, massEffective,
+                    mx: finM(massEffective * cx), my: finM(massEffective * cy), mz: finM(massEffective * cz),
                     cx: isNaN(cx) ? 0 : cx,
                     cy: isNaN(cy) ? 0 : cy,
                     cz: isNaN(cz) ? 0 : cz,
@@ -1727,7 +2048,12 @@
 
             ctx2D.fillStyle = '#1e293b'; ctx2D.font = 'bold 12px Inter, sans-serif';
             ctx2D.fillText(`x (${currentUnit})`, canvas2D.width - 45, origin.y - 8);
-            ctx2D.fillText(`y (${currentUnit})`, origin.x + 8, 20);
+            // y: coborâtă la 68 px, sub bara plutitoare de controale, cu fundal pentru contrast peste grilă
+            const yLabel = `y (${currentUnit})`, yLabelY = 68;
+            ctx2D.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx2D.fillRect(origin.x + 4, yLabelY - 13, ctx2D.measureText(yLabel).width + 8, 18);
+            ctx2D.fillStyle = '#1e293b';
+            ctx2D.fillText(yLabel, origin.x + 8, yLabelY);
             ctx2D.fillText('O (0,0)', origin.x + 6, origin.y + 16);
         }
 
@@ -1766,6 +2092,10 @@
                     ctx2D.fillStyle = '#ffffff'; ctx2D.fill();
                     ctx2D.strokeStyle = s.color; ctx2D.lineWidth = 2;
                     ctx2D.setLineDash([5, 5]); ctx2D.stroke(); ctx2D.setLineDash([]);
+                }
+                if (s.id === hoveredShapeId) { // hover din sidebar / tabel / pânză
+                    ctx2D.fillStyle = (s.sign === 1 ? s.color : '#4f46e5') + '26'; ctx2D.fill();
+                    ctx2D.strokeStyle = '#4f46e5'; ctx2D.lineWidth = 3; ctx2D.stroke();
                 }
 
                 const cPos = worldToScreen(props.cx, props.cy);
@@ -1831,14 +2161,16 @@
             if (!threeJsInitialized) return;
             clear3DSceneMeshes();
 
-            let totalVol = 0, sumVx = 0, sumVy = 0, sumVz = 0;
+            // Cu densitate: CDM fizic ponderat cu masa m = ρ·V; fără: centroid de volum
+            const useMass = isDensityEnabled;
+            let totalW = 0, sumWx = 0, sumWy = 0, sumWz = 0;
 
-            shapes['3D'].forEach(s => {
+            shapes['3D'].forEach((s, idx) => {
                 const props = calculateShapeProperties(s);
-                totalVol += props.metricEffective;
-                sumVx += props.ax;
-                sumVy += props.ay;
-                sumVz += props.az;
+                totalW += useMass ? props.massEffective : props.metricEffective;
+                sumWx += useMass ? props.mx : props.ax;
+                sumWy += useMass ? props.my : props.ay;
+                sumWz += useMass ? props.mz : props.az;
 
                 let geometry;
                 if (s.type === 'cuboid') {
@@ -1877,10 +2209,13 @@
                     const mesh = new THREE.Mesh(geometry, material);
                     mesh.position.set(...meshPositionFor3D(s));
                     mesh.userData = { shapeId: s.id, isShapeMesh: true, diag: geometryDiagonal3D(geometry) };
+                    mesh.userData.baseEmissive = material.emissive ? material.emissive.getHex() : 0x000000;
+                    mesh.userData.baseEmissiveIntensity = material.emissiveIntensity || 0;
                     // C_i: copil al piesei (se mută odată cu ea la drag); poziție locală = centrul calculat − poziția mesh-ului
                     const ci = makeCiMarker3D(s.sign === -1 ? 0xef4444 : 0x0f172a);
                     ci.position.set(props.cx - mesh.position.x, props.cz - mesh.position.y, props.cy - mesh.position.z);
                     mesh.add(ci);
+                    addLocalLabel3D(ci, idx);
 
                     scene.add(mesh);
                     active3DMeshes.push(mesh);
@@ -1888,10 +2223,10 @@
             });
 
             // Global Center of Mass 3D marker
-            if (shapes['3D'].length > 0 && Math.abs(totalVol) > 0.000001) {
-                const xc = sumVx / totalVol;
-                const yc = sumVy / totalVol;
-                const zc = sumVz / totalVol;
+            if (shapes['3D'].length > 0 && Math.abs(totalW) > (useMass ? MASS_EPS_3D : 0.000001)) {
+                const xc = sumWx / totalW;
+                const yc = sumWy / totalW;
+                const zc = sumWz / totalW;
 
                 const markerMesh = makeCdmMarker3D();
                 markerMesh.position.set(xc, zc, yc);
@@ -1941,6 +2276,65 @@
             return core;
         }
 
+        // Etichetă „C1”, „C2”… (sprite orientat mereu spre cameră, fără depthTest: lizibilă și prin piese)
+        function createLocalCenterLabelSprite(text, scaleFactor = 1) {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 64;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(6, 8, 116, 48, 22); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 32px Segoe UI, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, 64, 33);
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, depthWrite: false, transparent: true }));
+            sp.scale.set(scaleFactor * 7, scaleFactor * 3.5, 1);
+            sp.renderOrder = 20;
+            return sp;
+        }
+
+        // Poziția și scara se iau din C_i în updateMarkerScales3D (la reconstruire și live la drag)
+        function addLocalLabel3D(ci, idx) {
+            const sp = createLocalCenterLabelSprite(`C${idx + 1}`);
+            sp.userData.ci = ci;
+            sp.visible = document.getElementById('chkShowLabels').checked;
+            scene.add(sp);
+            localLabelSprites.push(sp);
+        }
+
+        // Proiecțiile lui C = (xC, yC, zC) (coordonate aplicație): verticala spre planul XOY, cotele spre axele X / Y,
+        // inel la sol. Geometriile se creează o dată pe reconstruire; la drag se mută doar vârfurile.
+        function updateGlobalCOMProjection(cx, cy, cz, scaleRadius) {
+            if (!comProjection3D) {
+                const dashed = (opacity) => new THREE.LineDashedMaterial({ color: 0xea580c, dashSize: 1, gapSize: 0.6, transparent: true, opacity });
+                const vertical = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), dashed(0.95));
+                const ground = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3())), dashed(0.6));
+                const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 1, 32), new THREE.MeshBasicMaterial({ color: 0xea580c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
+                ring.rotation.x = -Math.PI / 2;
+                [vertical, ground].forEach(l => { l.frustumCulled = false; });
+                const group = new THREE.Group();
+                group.add(vertical, ground, ring);
+                group.userData = { vertical, ground, ring };
+                scene.add(group);
+                active3DMeshes.push(group); // eliberat de clear3DSceneMeshes
+                comProjection3D = group;
+            }
+            const { vertical, ground, ring } = comProjection3D.userData;
+            // Three.js: (X, Y, Z) = (x, z, y) din aplicație
+            const setPoints = (line, pts) => {
+                const pos = line.geometry.attributes.position;
+                pts.forEach((p, i) => pos.setXYZ(i, p[0], p[1], p[2]));
+                pos.needsUpdate = true;
+                line.computeLineDistances(); // obligatoriu pentru LineDashedMaterial
+                line.material.dashSize = scaleRadius * 0.8;
+                line.material.gapSize = scaleRadius * 0.8 * 0.6;
+            };
+            setPoints(vertical, [[cx, cz, cy], [cx, 0, cy]]);
+            setPoints(ground, [[cx, 0, cy], [cx, 0, 0], [cx, 0, cy], [0, 0, cy]]);
+            ring.position.set(cx, 0.001, cy);
+            ring.scale.setScalar(scaleRadius * 1.6);
+        }
+
         // Raza lui C din diagonala ansamblului, a fiecărui C_i din diagonala piesei; apelată la reconstruire și live la drag
         function updateMarkerScales3D() {
             const meshes = shapeMeshes3D();
@@ -1963,6 +2357,16 @@
                 local.push(localRadius);
             });
             markerRadii3D = { assemblyDiagonal, globalRadius, local };
+            const wp = new THREE.Vector3();
+            localLabelSprites.forEach(sp => {
+                const ci = sp.userData.ci;
+                const r = ci.scale.x;
+                ci.getWorldPosition(wp);
+                sp.position.set(wp.x, wp.y + r * 2.4, wp.z);
+                sp.scale.set(r * 7, r * 3.5, 1);
+            });
+            // Marker în coordonate Three.js (X, Y=z, Z=y) → aplicație
+            if (cdmMarker3D) updateGlobalCOMProjection(cdmMarker3D.position.x, cdmMarker3D.position.z, cdmMarker3D.position.y, globalRadius);
         }
 
         // ================= Mod 2D3D: randarea plăcilor =================
@@ -2123,7 +2527,7 @@
             clear3DSceneMeshes();
 
             let totalArea = 0, sumAx = 0, sumAy = 0, sumAz = 0;
-            shapes['2D3D'].forEach(s => {
+            shapes['2D3D'].forEach((s, idx) => {
                 const props = calculateShapeProperties(s, '2D3D');
                 totalArea += props.metricEffective;
                 sumAx += props.ax;
@@ -2143,6 +2547,8 @@
                 mesh.quaternion.copy(plateQuaternion2D3D(s));
                 mesh.position.set(...meshPositionFor3D(s));
                 mesh.userData = { shapeId: s.id, isShapeMesh: true, baseColor: isHole ? 0xffffff : null, diag: geometryDiagonal3D(geometry) };
+                mesh.userData.baseEmissive = material.emissive ? material.emissive.getHex() : 0x000000;
+                mesh.userData.baseEmissiveIntensity = material.emissiveIntensity || 0;
 
                 // Contur CAD + markerul centrului local C_i (copii ai plăcii: se mișcă împreună la drag)
                 const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: isHole ? 0xef4444 : 0x1e293b }));
@@ -2150,6 +2556,7 @@
                 const ci = makeCiMarker3D(isHole ? 0xef4444 : 0x0f172a);
                 ci.position.set(props.du, props.dv, 0);
                 mesh.add(ci);
+                addLocalLabel3D(ci, idx);
 
                 scene.add(mesh);
                 active3DMeshes.push(mesh);
@@ -2297,10 +2704,13 @@
 
         // Evidențiere subtilă: emissive pentru piese pline, portocaliu pentru goluri (wireframe)
         function applyHighlight3D() {
-            const activeId = drag3D ? drag3D.shapeId : hoveredShapeId3D;
+            const activeId = drag3D ? drag3D.shapeId : (hoveredShapeId3D ?? hoveredShapeId);
             shapeMeshes3D().forEach(m => {
                 const on = m.userData.shapeId === activeId;
-                if (m.material.emissive) m.material.emissive.setHex(on ? 0x3a3a3a : 0x000000);
+                if (m.material.emissive) {
+                    m.material.emissive.setHex(on ? 0x4f46e5 : (m.userData.baseEmissive ?? 0x000000));
+                    m.material.emissiveIntensity = on ? 0.35 : (m.userData.baseEmissiveIntensity ?? 1);
+                }
                 else m.material.color.setHex(on ? 0xf97316 : (m.userData.baseColor ?? 0xef4444));
             });
         }
@@ -2311,6 +2721,29 @@
             if (id === hoveredShapeId3D) return;
             hoveredShapeId3D = id;
             applyHighlight3D();
+            markHoverDom(id); // hover în scenă → evidențiază și cardul / rândurile
+        }
+
+        // ---- Hover sincronizat: card sidebar ↔ rânduri tabel (jos + #tableModal) ↔ scena 2D / 3D ----
+        let hoveredShapeId = null;
+        const HOVER_CLASSES = ['ring-2', 'ring-inset', 'ring-indigo-500', '!bg-indigo-50'];
+        function markHoverDom(id) {
+            document.querySelectorAll('[data-shape-id]').forEach(el => {
+                const on = id !== null && el.dataset.shapeId === id;
+                HOVER_CLASSES.forEach(c => el.classList.toggle(c, on));
+            });
+        }
+        function setHoveredShape(id) {
+            if (hoveredShapeId === id) return;
+            hoveredShapeId = id;
+            markHoverDom(id);
+            if (currentMode === '2D') draw2D();
+            else if (threeJsInitialized) applyHighlight3D(); // doar emissive, fără reconstruirea scenei
+        }
+        function bindShapeHover(el, id) {
+            el.dataset.shapeId = id;
+            el.addEventListener('mouseenter', () => setHoveredShape(id));
+            el.addEventListener('mouseleave', () => setHoveredShape(null));
         }
 
         const dragConstraint3D = (d) => d.axisLock || (d.shift ? 'z' : 'plane');
@@ -2377,11 +2810,14 @@
         function updateLive3D() {
             if (!cdmMarker3D) return;
             let total = 0, sx = 0, sy = 0, sz = 0;
+            const useMass = currentMode === '3D' && isDensityEnabled;
             shapes[currentMode].forEach(s => {
                 const p = calculateShapeProperties(s);
-                total += p.metricEffective; sx += p.ax; sy += p.ay; sz += p.az;
+                // 3D cu densitate: ponderare cu masa; altfel cu volumul (3D) / aria (2D3D)
+                if (useMass) { total += p.massEffective; sx += p.mx; sy += p.my; sz += p.mz; }
+                else { total += p.metricEffective; sx += p.ax; sy += p.ay; sz += p.az; }
             });
-            if (Math.abs(total) > 0.000001) cdmMarker3D.position.set(sx / total, sz / total, sy / total);
+            if (Math.abs(total) > (useMass ? MASS_EPS_3D : 0.000001)) cdmMarker3D.position.set(sx / total, sz / total, sy / total);
             updateMarkerScales3D(); // ansamblul se poate mări / micșora în timpul tragerii: doar .scale, fără geometrii noi
         }
 
@@ -2496,7 +2932,7 @@
             const s = shapes[currentMode].find(item => item.id === id);
             if (s) {
                 s.locked = !s.locked;
-                showNotification(s.locked ? `Forma "${s.name}" a fost FIXATĂ (Fix)!` : `Forma "${s.name}" a fost ELIBERATĂ (Free)!`);
+                showNotification(s.locked ? `Forma "${s.name}" a fost fixată (Fixat)!` : `Forma "${s.name}" a fost eliberată (Liber)!`);
                 updateApp(false);
             }
         }
@@ -2518,6 +2954,8 @@
             updateUnitLabels();
 
             let totalMetric = 0, sumAx = 0, sumAy = 0, sumAz = 0;
+            const is3DMass = currentMode === '3D' && isDensityEnabled; // doar 3D pur cu densitate: CDM ponderat cu masa
+            let totalMass = 0, sumMx = 0, sumMy = 0, sumMz = 0;
             const listEl = document.getElementById('shapeList');
             const tableEl = document.getElementById('calcTableBody');
             const modalTableEl = document.getElementById('modalCalcTableBody');
@@ -2534,6 +2972,12 @@
                 sumAx += props.ax; 
                 sumAy += props.ay;
                 sumAz += props.az;
+                if (is3DMass) {
+                    totalMass += props.massEffective;
+                    sumMx += props.mx;
+                    sumMy += props.my;
+                    sumMz += props.mz;
+                }
 
                 const metricDisp = convertBaseToDisplay(props.metricEffective, currentMode === '3D' ? 3 : 2);
                 const cxDisp = convertBaseToDisplay(props.cx, 1);
@@ -2553,7 +2997,8 @@
                     ? `Ref: (${refXDisp.toFixed(2)}, ${refYDisp.toFixed(2)}) ${currentUnit} | A = ${metricDisp.toFixed(3)} ${currentUnit}²`
                     : currentMode === '2D3D'
                         ? `Ref: (${refXDisp.toFixed(2)}, ${refYDisp.toFixed(2)}, ${refZDisp.toFixed(2)}) | A = ${metricDisp.toFixed(3)} ${currentUnit}² | Plan ${planLabel2D3D(s)}`
-                        : `Ref: (${refXDisp.toFixed(2)}, ${refYDisp.toFixed(2)}, ${refZDisp.toFixed(2)}) | V = ${metricDisp.toFixed(3)} ${currentUnit}³`;
+                        // 3D: cu densitate, V apare o singură dată (pe rândul fizic de mai jos)
+                        : `Ref: (${refXDisp.toFixed(2)}, ${refYDisp.toFixed(2)}, ${refZDisp.toFixed(2)}) ${currentUnit}${is3DMass ? '' : ` | V = ${metricDisp.toFixed(3)} ${currentUnit}³`}`;
 
                 card.innerHTML = `
                     <div class="flex items-center gap-2.5">
@@ -2561,9 +3006,10 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs font-bold text-slate-800 block">${escapeHtml(s.name)}</span>
-                                ${s.locked ? '<span class="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.2 rounded font-semibold flex items-center gap-1"><i class="fa-solid fa-lock text-[9px]"></i> Fix</span>' : '<span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded font-semibold">Free</span>'}
+                                ${lockBadge(s.locked)}
                             </div>
                             <span class="text-[10px] text-slate-500 font-medium block">${refStr}</span>
+                            ${is3DMass ? `<span class="text-[10px] text-amber-700 font-medium block">${escapeHtml(materialName3D(s))} | V = ${metricDisp.toFixed(3)} ${currentUnit}³ | ρ = ${fmtRho(props.rho)} kg/m³ | m = ${fmtKg(props.massEffective)} kg</span>` : ''}
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
@@ -2573,6 +3019,7 @@
                         <button onclick="editShape('${s.id}')" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-white rounded transition" title="Editează"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
                         <button onclick="deleteShape('${s.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-white rounded transition" title="Șterge"><i class="fa-solid fa-trash-can text-xs"></i></button>
                     </div>`;
+                bindShapeHover(card, s.id);
                 listEl.appendChild(card);
 
                 let trHTML = '';
@@ -2580,19 +3027,35 @@
                     trHTML = `
                         <td class="p-2.5 font-medium">${idx + 1}</td>
                         <td class="p-2.5 font-semibold text-slate-700">${escapeHtml(s.name)}</td>
-                        <td class="p-2.5 font-semibold">${s.locked ? '<span class="text-amber-600 font-bold"><i class="fa-solid fa-lock"></i> Fix</span>' : '<span class="text-slate-400">Free</span>'}</td>
+                        <td class="p-2.5 font-semibold">${lockBadge(s.locked)}</td>
                         <td class="p-2.5 font-bold ${s.sign === 1 ? 'text-emerald-600' : 'text-rose-600'}">${s.sign === 1 ? '+' : '-'}</td>
                         <td class="p-2.5 font-mono">${metricDisp.toFixed(4)}</td>
                         <td class="p-2.5 font-mono">${cxDisp.toFixed(4)}</td>
                         <td class="p-2.5 font-mono">${cyDisp.toFixed(4)}</td>
                         <td class="p-2.5 font-mono text-slate-700">${axDisp.toFixed(4)}</td>
                         <td class="p-2.5 font-mono text-slate-700">${ayDisp.toFixed(4)}</td>`;
+                } else if (is3DMass) {
+                    trHTML = `
+                        <td class="p-2.5 font-medium">${idx + 1}</td>
+                        <td class="p-2.5 font-semibold text-slate-700">${escapeHtml(s.name)}</td>
+                        <td class="p-2.5 font-medium text-amber-700">${escapeHtml(materialName3D(s))}</td>
+                        <td class="p-2.5 font-semibold">${lockBadge(s.locked)}</td>
+                        <td class="p-2.5 font-bold ${s.sign === 1 ? 'text-emerald-600' : 'text-rose-600'}">${s.sign === 1 ? '+' : '-'}</td>
+                        <td class="p-2.5 font-mono">${metricDisp.toFixed(4)}</td>
+                        <td class="p-2.5 font-mono">${fmtRho(props.rho)}</td>
+                        <td class="p-2.5 font-mono font-semibold">${fmtKg(props.massEffective)}</td>
+                        <td class="p-2.5 font-mono">${cxDisp.toFixed(4)}</td>
+                        <td class="p-2.5 font-mono">${cyDisp.toFixed(4)}</td>
+                        <td class="p-2.5 font-mono">${czDisp.toFixed(4)}</td>
+                        <td class="p-2.5 font-mono text-slate-700">${convertBaseToDisplay(props.mx, 1).toFixed(4)}</td>
+                        <td class="p-2.5 font-mono text-slate-700">${convertBaseToDisplay(props.my, 1).toFixed(4)}</td>
+                        <td class="p-2.5 font-mono text-slate-700">${convertBaseToDisplay(props.mz, 1).toFixed(4)}</td>`;
                 } else {
                     trHTML = `
                         <td class="p-2.5 font-medium">${idx + 1}</td>
                         <td class="p-2.5 font-semibold text-slate-700">${escapeHtml(s.name)}</td>
                         ${currentMode === '2D3D' ? `<td class="p-2.5 font-mono font-semibold text-indigo-700">${planLabel2D3D(s)}</td>` : ''}
-                        <td class="p-2.5 font-semibold">${s.locked ? '<span class="text-amber-600 font-bold"><i class="fa-solid fa-lock"></i> Fix</span>' : '<span class="text-slate-400">Free</span>'}</td>
+                        <td class="p-2.5 font-semibold">${lockBadge(s.locked)}</td>
                         <td class="p-2.5 font-bold ${s.sign === 1 ? 'text-emerald-600' : 'text-rose-600'}">${s.sign === 1 ? '+' : '-'}</td>
                         <td class="p-2.5 font-mono">${metricDisp.toFixed(4)}</td>
                         <td class="p-2.5 font-mono">${cxDisp.toFixed(4)}</td>
@@ -2606,25 +3069,35 @@
                 const tr = document.createElement('tr');
                 tr.className = 'border-b border-slate-100 hover:bg-slate-50/80 transition';
                 tr.innerHTML = trHTML;
+                bindShapeHover(tr, s.id);
                 tableEl.appendChild(tr);
 
                 const modalTr = document.createElement('tr');
                 modalTr.className = 'border-b border-slate-100 hover:bg-slate-50/80 transition';
                 modalTr.innerHTML = trHTML;
+                bindShapeHover(modalTr, s.id);
                 modalTableEl.appendChild(modalTr);
             });
 
-            const xcBase = Math.abs(totalMetric) > 0.000001 ? (sumAx / totalMetric) : 0;
-            const ycBase = Math.abs(totalMetric) > 0.000001 ? (sumAy / totalMetric) : 0;
-            const zcBase = Math.abs(totalMetric) > 0.000001 ? (sumAz / totalMetric) : 0;
+            markHoverDom(hoveredShapeId ?? hoveredShapeId3D); // cardurile / rândurile tocmai au fost recreate
+
+            // 3D: ponderare cu masa (kg); 2D și 2D3D: cu aria
+            const wTotal = is3DMass ? totalMass : totalMetric;
+            const wOk = is3DMass ? Math.abs(totalMass) > MASS_EPS_3D : Math.abs(totalMetric) > 0.000001;
+            const [sumWx, sumWy, sumWz] = is3DMass ? [sumMx, sumMy, sumMz] : [sumAx, sumAy, sumAz];
+            const xcBase = wOk ? (sumWx / wTotal) : 0;
+            const ycBase = wOk ? (sumWy / wTotal) : 0;
+            const zcBase = wOk ? (sumWz / wTotal) : 0;
 
             const xcDisp = convertBaseToDisplay(xcBase, 1);
             const ycDisp = convertBaseToDisplay(ycBase, 1);
             const zcDisp = convertBaseToDisplay(zcBase, 1);
             const totalMetricDisp = convertBaseToDisplay(totalMetric, currentMode === '3D' ? 3 : 2);
-            const sumAxDisp = convertBaseToDisplay(sumAx, currentMode === '3D' ? 4 : 3);
-            const sumAyDisp = convertBaseToDisplay(sumAy, currentMode === '3D' ? 4 : 3);
-            const sumAzDisp = convertBaseToDisplay(sumAz, currentMode === '3D' ? 4 : 3);
+            // Momente: kg·unitate în 3D (putere 1), unitate³ la arii
+            const momPow = is3DMass ? 1 : (currentMode === '3D' ? 4 : 3);
+            const sumAxDisp = convertBaseToDisplay(sumWx, momPow);
+            const sumAyDisp = convertBaseToDisplay(sumWy, momPow);
+            const sumAzDisp = convertBaseToDisplay(sumWz, momPow);
 
             document.getElementById('resXc').innerText = `${xcDisp.toFixed(4)} ${currentUnit}`;
             document.getElementById('resYc').innerText = `${ycDisp.toFixed(4)} ${currentUnit}`;
@@ -2632,7 +3105,7 @@
                 document.getElementById('resZc').innerText = `${zcDisp.toFixed(4)} ${currentUnit}`;
             }
             // Σ ≈ 0 cu forme prezente (ex. golurile anulează plinul): CDM nu există, nu afișăm un fals 0.0000
-            if (currentShapes.length > 0 && !(Math.abs(totalMetric) > 0.000001)) {
+            if (currentShapes.length > 0 && !wOk) {
                 ['resXc', 'resYc', 'resZc'].forEach(id => { document.getElementById(id).innerText = 'nedefinit'; });
             }
             document.getElementById('resTotalArea').innerText = `${totalMetricDisp.toFixed(4)} ${currentUnit}${currentMode === '3D' ? '³' : '²'}`;
@@ -2646,7 +3119,12 @@
                 document.getElementById('modalTblSumAx').innerText = sumAxDisp.toFixed(4);
                 document.getElementById('modalTblSumAy').innerText = sumAyDisp.toFixed(4);
             } else {
-                document.getElementById('resMoments').innerText = `Sx: ${sumAxDisp.toFixed(4)} | Sy: ${sumAyDisp.toFixed(4)} | Sz: ${sumAzDisp.toFixed(4)}`;
+                document.getElementById('resMoments').innerText = `Sx: ${sumAxDisp.toFixed(4)} | Sy: ${sumAyDisp.toFixed(4)} | Sz: ${sumAzDisp.toFixed(4)}${is3DMass ? ` kg·${currentUnit}` : (currentMode === '3D' ? ` ${currentUnit}⁴` : '')}`;
+                if (is3DMass) {
+                    document.getElementById('resTotalMass').innerText = `${fmtKg(totalMass)} kg`;
+                    document.getElementById('tblSumM').innerText = fmtKg(totalMass);
+                    document.getElementById('modalTblSumM').innerText = fmtKg(totalMass);
+                }
                 document.getElementById('tblSumV').innerText = totalMetricDisp.toFixed(4);
                 document.getElementById('tblSumVx').innerText = sumAxDisp.toFixed(4);
                 document.getElementById('tblSumVy').innerText = sumAyDisp.toFixed(4);
@@ -2672,6 +3150,7 @@
             document.getElementById('modalTitle').innerText = title;
             populateShapeTypeOptions();
             onShapeTypeChange();
+            refreshMaterialSection3D();
             document.getElementById('shapeModal').classList.remove('hidden');
         }
 
@@ -2782,6 +3261,7 @@
             const visible = FORM_FIELDS[type] || [];
             ALL_FIELD_GROUPS.forEach(id => document.getElementById(id).classList.toggle('hidden', !visible.includes(id)));
 
+            refreshMaterialSection3D();
             const labels = { ...DEFAULT_LABELS, ...(FIELD_LABELS[type] || {}) };
             Object.entries(labels).forEach(([id, text]) => {
                 document.getElementById(id).innerHTML = `${text} (<span class="unit-len">${currentUnit}</span>)`;
@@ -2834,6 +3314,8 @@
                 document.getElementById('dimDTop').value = cleanFloat(convertBaseToDisplay(s.dTop ?? 0.3, 1), 6);
                 document.getElementById('shapeSides').value = String(s.sides || 6);
                 document.getElementById('shapeHemiDir').value = s.hemiDir === 'DOWN' ? 'DOWN' : 'UP';
+                document.getElementById('shapeMaterial').value = isPresetMaterial3D(s.material) ? s.material : 'custom';
+                document.getElementById('shapeDensity').value = (typeof s.density === 'number' && s.density > 0) ? s.density : DEFAULT_DENSITY_3D;
                 if (s.type === 'general_tetrahedron') {
                     TETRA_FIELDS.forEach(([inputId, key]) => {
                         document.getElementById(inputId).value = cleanFloat(convertBaseToDisplay(s[key] || 0, 1), 6);
@@ -2919,7 +3401,12 @@
         document.getElementById('shapeType').addEventListener('change', onShapeTypeChange);
         document.getElementById('btnToggleGrid').addEventListener('click', () => toggleGridVisibility());
         refreshGridButton();
-        document.getElementById('chkShowLabels').addEventListener('change', draw2D);
+        document.getElementById('chkShowLabels').addEventListener('change', () => {
+            draw2D();
+            const on = document.getElementById('chkShowLabels').checked;
+            localLabelSprites.forEach(sp => { sp.visible = on; }); // 3D / 2D3D: fără reconstruirea scenei
+        });
+        container2D.addEventListener('mouseleave', () => setHoveredShape(null));
         document.getElementById('selGridStep').addEventListener('change', () => { refreshSnapStepLabel(); draw2D(); rebuild3DGrid(); });
         document.getElementById('btnToggle3DHelp').addEventListener('click', () => set3DHelpOpen(document.getElementById('help3DPanel').classList.contains('hidden')));
         document.getElementById('btnClose3DHelp').addEventListener('click', () => set3DHelpOpen(false));
@@ -2950,10 +3437,10 @@
             const fixIcon = document.getElementById('ctxFixIcon');
 
             if (shape.locked) {
-                fixText.innerText = 'Eliberează (Free)';
+                fixText.innerText = 'Eliberează';
                 fixIcon.className = 'fa-solid fa-lock-open text-emerald-500';
             } else {
-                fixText.innerText = 'Fixează (Fix)';
+                fixText.innerText = 'Fixează';
                 fixIcon.className = 'fa-solid fa-lock text-amber-500';
             }
 
@@ -3138,6 +3625,8 @@
             } else {
                 const hoveredShape = getShapeAtPosition2D(mouseX, mouseY);
                 container2D.style.cursor = hoveredShape ? (hoveredShape.locked ? 'not-allowed' : 'grab') : 'grab';
+                // mousemove e pe window: doar deasupra pânzei, altfel ar șterge hover-ul venit din sidebar
+                if (currentMode === '2D' && e.target === canvas2D) setHoveredShape(hoveredShape ? hoveredShape.id : null);
             }
         });
 
@@ -3221,6 +3710,12 @@
                 return;
             }
 
+            const densityVal = parseFloat(document.getElementById('shapeDensity').value);
+            if (currentMode === '3D' && isDensityEnabled && !(Number.isFinite(densityVal) && densityVal > 0)) {
+                showNotification('Densitatea ρ trebuie să fie un număr finit, strict pozitiv (kg/m³).', true);
+                return;
+            }
+
             saveStateToHistory();
             const existingShape = shapes[currentMode].find(s => s.id === editId);
 
@@ -3268,6 +3763,15 @@
                 putDim('dTop', dTopDisp);
                 shapeData.sides = parseInt(document.getElementById('shapeSides').value, 10);
                 shapeData.hemiDir = document.getElementById('shapeHemiDir').value === 'DOWN' ? 'DOWN' : 'UP';
+                if (isDensityEnabled) {
+                    const matKey = document.getElementById('shapeMaterial').value;
+                    shapeData.material = isPresetMaterial3D(matKey) && MATERIALS_3D[matKey].rho === densityVal ? matKey : 'custom';
+                    shapeData.density = densityVal;
+                } else {
+                    // Fără densitate: materialul existent se păstrează (pentru reactivare); formele noi primesc omogen 1000 kg/m³
+                    shapeData.material = existingShape?.material ?? 'homogeneous';
+                    shapeData.density = existingShape?.density ?? DEFAULT_DENSITY_3D;
+                }
                 if (shapeType === 'general_tetrahedron') {
                     // Vârfurile tetraedrului folosesc cheile x1..z4 (în locul celor ale triunghiului 2D)
                     TETRA_FIELDS.forEach(([, key], i) => { shapeData[key] = convertDisplayToBase(tetDisp[i], 1); });
@@ -3306,11 +3810,166 @@
             updateApp(false);
         });
 
+        // ---- Material / densitate (modalul de formă, doar 3D): sincronizare în ambele sensuri ----
+        const shapeMaterialEl = document.getElementById('shapeMaterial');
+        const shapeDensityEl = document.getElementById('shapeDensity');
+        shapeMaterialEl.innerHTML = Object.entries(MATERIAL_CATEGORIES_3D).map(([cat, label]) =>
+            `<optgroup label="${label}">${Object.entries(MATERIALS_3D).filter(([, m]) => m.cat === cat)
+                .map(([key, m]) => `<option value="${key}">${m.name}${m.rho ? ` — ${m.rho} kg/m³` : ''}</option>`).join('')}</optgroup>`).join('');
+        shapeMaterialEl.addEventListener('change', () => {
+            if (isPresetMaterial3D(shapeMaterialEl.value)) shapeDensityEl.value = MATERIALS_3D[shapeMaterialEl.value].rho; // „custom” păstrează valoarea curentă
+        });
+        shapeDensityEl.addEventListener('input', () => {
+            const key = shapeMaterialEl.value;
+            if (isPresetMaterial3D(key) && parseFloat(shapeDensityEl.value) !== MATERIALS_3D[key].rho) shapeMaterialEl.value = 'custom';
+        });
+
+        // ---- Export PNG: viewport-ul activ + cartuș tehnic cu rezultatele ----
+        function exportViewportPNG() {
+            let src;
+            if (currentMode === '2D') {
+                draw2D();
+                src = canvas2D;
+            } else {
+                if (!threeJsInitialized || !renderer) { showNotification('Viewport-ul 3D nu este disponibil pentru export.', true); return; }
+                renderer.render(scene, camera);
+                src = renderer.domElement;
+            }
+            if (!src.width || !src.height) { showNotification('Viewport-ul nu are dimensiune vizibilă.', true); return; }
+
+            const k = src.width / (src.clientWidth || src.width); // pixeli reali / CSS (WebGL folosește pixelRatio)
+            const band = Math.round(76 * k);
+            const out = document.createElement('canvas');
+            out.width = src.width; out.height = src.height + band;
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(src, 0, 0);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, src.height, out.width, band);
+
+            const txt = (id) => document.getElementById(id).innerText.trim();
+            const modeName = { '2D': '2D', '3D': '3D', '2D3D': '2D în 3D' }[currentMode];
+            const pad = 20 * k, row1 = src.height + band * 0.4, row2 = src.height + band * 0.75;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#ffffff'; ctx.font = `bold ${16 * k}px Segoe UI, sans-serif`;
+            ctx.fillText('Calculator Centru de Masă', pad, row1);
+            ctx.fillStyle = '#94a3b8'; ctx.font = `${13 * k}px Segoe UI, sans-serif`;
+            ctx.fillText(`Mod: ${modeName}  |  Unitate: ${currentUnit}  |  ${new Date().toLocaleDateString('ro-RO')}`, pad, row2);
+
+            const coords = [`xC = ${txt('resXc')}`, `yC = ${txt('resYc')}`];
+            if (isSpatialMode()) coords.push(`zC = ${txt('resZc')}`);
+            const totals = [`${document.getElementById('lblTotalMetricName').textContent.trim()}: ${txt('resTotalArea')}`];
+            if (currentMode === '3D' && isDensityEnabled) totals.push(`Masa Totală: ${txt('resTotalMass')}`);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fbbf24'; ctx.font = `bold ${16 * k}px Consolas, monospace`;
+            ctx.fillText(coords.join('   '), out.width - pad, row1);
+            ctx.fillStyle = '#ffffff'; ctx.font = `${13 * k}px Segoe UI, sans-serif`;
+            ctx.fillText(totals.join('   |   '), out.width - pad, row2);
+
+            out.toBlob(blob => {
+                if (!blob) { showNotification('Exportul imaginii a eșuat.', true); return; }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `CDM_${currentMode}_${new Date().toISOString().slice(0, 10)}.png`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showNotification('Imagine PNG exportată cu succes!');
+            }, 'image/png');
+        }
+        document.getElementById('btnExportPNG').addEventListener('click', exportViewportPNG);
+
+        // ---- Comutator 3D cu / fără densitate (datele material / density ale formelor nu se șterg niciodată) ----
+        function refreshMaterialSection3D() {
+            document.getElementById('materialSection3D').classList.toggle('hidden', !(currentMode === '3D' && isDensityEnabled));
+        }
+        function refreshDensityToggle() {
+            [['btnDensityOn', true], ['btnDensityOff', false]].forEach(([id, state]) => {
+                const btn = document.getElementById(id);
+                const on = isDensityEnabled === state;
+                btn.classList.toggle('bg-indigo-600', on);
+                btn.classList.toggle('text-white', on);
+                btn.classList.toggle('shadow', on);
+                btn.classList.toggle('text-slate-500', !on);
+                btn.setAttribute('aria-pressed', String(on));
+            });
+        }
+        function toggleDensityMode(forceState) {
+            isDensityEnabled = typeof forceState === 'boolean' ? forceState : !isDensityEnabled;
+            try { localStorage.setItem('cdm_use_density', String(isDensityEnabled)); } catch (err) { /* stocare indisponibilă: doar sesiunea curentă */ }
+            refreshDensityToggle();
+            refreshMaterialSection3D(); // și formularul, dacă e deschis
+            // În 3D, setMode reface antetele tabelului, cardurile și apelează updateApp
+            if (currentMode === '3D') setMode('3D'); else updateApp(false);
+        }
+        document.getElementById('btnDensityOn').addEventListener('click', () => toggleDensityMode(true));
+        document.getElementById('btnDensityOff').addEventListener('click', () => toggleDensityMode(false));
+        refreshDensityToggle();
+
+        // ---- Modal formule: tab-uri + căutare (fără diacritice: „otel” găsește „Oțel”) ----
+        const formulasModalEl = document.getElementById('formulasModal');
+        const formulaSearchEl = document.getElementById('formulaSearchInput');
+        let activeFormulaTab = 'principles';
+        const normText = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+        document.getElementById('formulaMaterialsBody').innerHTML = Object.values(MATERIALS_3D).map(m => `
+            <tr class="formula-card" data-kw="densitate material">
+                <td class="p-2.5 font-semibold text-slate-800">${m.name}</td>
+                <td class="p-2.5 text-slate-500">${MATERIAL_CATEGORIES_3D[m.cat]}</td>
+                <td class="p-2.5 font-mono text-right">${m.rho ? m.rho : 'ρ > 0 (orice)'}</td>
+                <td class="p-2.5 font-mono text-right">${m.rho ? (m.rho / 1000).toFixed(3) : '—'}</td>
+            </tr>`).join('');
+
+        function renderFormulas() {
+            const q = normText(formulaSearchEl.value.trim());
+            document.querySelectorAll('.formula-tab').forEach(btn => {
+                const on = !q && btn.dataset.formulaTab === activeFormulaTab;
+                btn.classList.toggle('bg-indigo-600', on);
+                btn.classList.toggle('text-white', on);
+                btn.classList.toggle('bg-slate-100', !on);
+                btn.classList.toggle('text-slate-600', !on);
+            });
+            let anyMatch = false;
+            document.querySelectorAll('[data-formula-panel]').forEach(panel => {
+                let panelMatch = false;
+                panel.querySelectorAll('.formula-card').forEach(card => {
+                    const hit = !q || normText(`${card.textContent} ${card.dataset.kw || ''}`).includes(q);
+                    card.classList.toggle('hidden', !hit);
+                    panelMatch = panelMatch || hit;
+                });
+                // Cu text de căutare: rezultate din toate tab-urile; fără: doar tab-ul activ
+                const show = q ? panelMatch : panel.dataset.formulaPanel === activeFormulaTab;
+                panel.classList.toggle('hidden', !show);
+                anyMatch = anyMatch || (q && panelMatch);
+            });
+            document.getElementById('formulasNoResults').classList.toggle('hidden', !q || anyMatch);
+        }
+        function openFormulasModal() {
+            formulasModalEl.classList.remove('hidden');
+            renderFormulas();
+            formulaSearchEl.focus();
+        }
+        function closeFormulasModal() {
+            formulasModalEl.classList.add('hidden');
+        }
+        document.getElementById('btnOpenFormulas').addEventListener('click', openFormulasModal);
+        document.getElementById('btnCloseFormulas').addEventListener('click', closeFormulasModal);
+        formulasModalEl.addEventListener('click', (e) => { if (e.target === formulasModalEl) closeFormulasModal(); });
+        formulaSearchEl.addEventListener('input', renderFormulas);
+        document.querySelectorAll('.formula-tab').forEach(btn => btn.addEventListener('click', () => {
+            activeFormulaTab = btn.dataset.formulaTab;
+            formulaSearchEl.value = '';
+            renderFormulas();
+        }));
+
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 hideContextMenu();
                 if (!document.getElementById('shapeModal').classList.contains('hidden')) closeModal();
                 closeTableModal();
+                closeFormulasModal();
                 return;
             }
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -3323,12 +3982,23 @@
             }
         });
 
-        let tableExpanded = true;
+        // Starea e globală (nu per mod), deci rămâne aceeași la comutarea 2D / 3D / 2D3D; redimensionarea viewport-ului o fac ResizeObserver-ele de mai sus
+        function applyTableState(expanded) {
+            document.getElementById('tableContainer').classList.toggle('hidden', !expanded);
+            const chevron = document.getElementById('tableChevron');
+            const label = expanded ? 'Ascunde tabel' : 'Afișează tabel';
+            chevron.innerHTML = expanded ? '<i class="fa-solid fa-chevron-down"></i>' : '<i class="fa-solid fa-chevron-up"></i>';
+            chevron.title = label;
+            chevron.setAttribute('aria-label', label);
+            chevron.setAttribute('aria-expanded', String(expanded));
+        }
+        let tableExpanded = localStorage.getItem('isTableCollapsed') !== 'true';
+        applyTableState(tableExpanded);
         document.getElementById('toggleTableBar').addEventListener('click', (e) => {
             if (e.target.closest('#btnMaximizeTable')) return;
             tableExpanded = !tableExpanded;
-            document.getElementById('tableContainer').classList.toggle('hidden', !tableExpanded);
-            document.getElementById('tableChevron').innerHTML = tableExpanded ? '<i class="fa-solid fa-chevron-up"></i>' : '<i class="fa-solid fa-chevron-down"></i>';
+            applyTableState(tableExpanded);
+            try { localStorage.setItem('isTableCollapsed', String(!tableExpanded)); } catch (err) { /* stocare indisponibilă: doar sesiunea curentă */ }
         });
 
         window.onload = () => {
