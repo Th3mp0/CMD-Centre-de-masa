@@ -18,41 +18,111 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+            background: #0b1120;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #293548;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #3b4a63;
         }
         /* Formule offline: fracții cu linie orizontală, fără MathJax / KaTeX */
         .formula { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 15px; line-height: 2.1; }
         .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.2em; line-height: 1.25; }
         .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.3em; }
         .frac > span:last-child { padding: 0 0.3em; }
+
+        /* ===== Dark CAD Workstation: o singură paletă pentru toată aplicația (doar culori, nu layout sau logică) =====
+           Selectorii „html .clasă” (0,1,1) bat utilitarele Tailwind (0,1,0), dar pierd în fața variantelor hover:
+           (0,2,0); variantele hover folosite sunt remapate mai jos cu (0,2,1). */
+        :root { color-scheme: dark; }
+        body { font-variant-numeric: tabular-nums; }
+        ::selection { background: rgba(59, 130, 246, 0.45); color: #fff; }
+        html option { background: #0b1120; color: #f1f5f9; }
+        html ::placeholder { color: #64748b !important; }
+
+        html .bg-white { background-color: #0f172a; }
+        html .bg-white\/90, html .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92); }
+        html .bg-slate-50 { background-color: #111a2c; }
+        html .bg-slate-100 { background-color: #1c2940; }
+        html .bg-slate-200 { background-color: #23324d; }
+        html .bg-slate-300 { background-color: #293548; }
+        html .bg-slate-800 { background-color: #162033; }
+        html .bg-slate-900 { background-color: #0b1120; }
+        html .bg-slate-900\/60 { background-color: rgba(2, 6, 15, 0.72); }
+        html .bg-slate-900\/80, html .bg-slate-900\/85 { background-color: rgba(11, 17, 32, 0.92); }
+        html .bg-indigo-50, html .bg-indigo-50\/50 { background-color: rgba(99, 102, 241, 0.12); }
+        html .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.24); }
+        html .\!bg-indigo-50 { background-color: rgba(99, 102, 241, 0.16) !important; }
+        html .bg-amber-50, html .bg-amber-50\/60, html .bg-amber-50\/40 { background-color: rgba(245, 158, 11, 0.08); }
+
+        html .hover\:bg-white:hover, html .hover\:bg-slate-50\/80:hover, html .hover\:bg-slate-100:hover { background-color: #1c2940; }
+        html .hover\:bg-slate-200:hover { background-color: #2a3a57; }
+        html .hover\:bg-slate-700:hover { background-color: #22304a; }
+        html .hover\:bg-indigo-100:hover { background-color: rgba(99, 102, 241, 0.3); }
+        html .hover\:bg-rose-50:hover { background-color: rgba(244, 63, 94, 0.14); }
+        html .hover\:border-slate-300:hover { border-color: #3b4a63; }
+        html .hover\:text-slate-800:hover { color: #ffffff; }
+
+        html .text-slate-900, html .text-slate-800 { color: #f1f5f9; }
+        html .text-slate-700 { color: #e2e8f0; }
+        html .text-slate-600 { color: #cbd5e1; }
+        html .text-slate-500 { color: #94a3b8; }
+        html .text-slate-400 { color: #8391a7; }
+        html .text-indigo-500, html .text-indigo-600, html .text-indigo-700 { color: #818cf8; }
+        html .text-indigo-900, html .text-indigo-950 { color: #c7d2fe; }
+        html .text-emerald-600, html .text-emerald-700 { color: #34d399; }
+        html .text-amber-600, html .text-amber-700 { color: #fbbf24; }
+        html .text-rose-600, html .text-rose-700 { color: #fb7185; }
+
+        html .border-slate-100, html .border-slate-200 { border-color: #1e293b; }
+        html .border-slate-300, html .border-slate-700, html .border-slate-700\/80 { border-color: #293548; }
+        html .border-indigo-100, html .border-indigo-200 { border-color: rgba(99, 102, 241, 0.35); }
+        html .border-amber-200, html .border-amber-300 { border-color: rgba(245, 158, 11, 0.4); }
+        html .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b; }
+
+        html input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), html select, html textarea {
+            background-color: #0b1120 !important; border-color: #293548 !important; color: #f1f5f9 !important;
+        }
+        html input:not([type=checkbox]):not([type=radio]):focus, html select:focus, html textarea:focus { border-color: #3b82f6 !important; }
+        html input[type=checkbox] { accent-color: #3b82f6; }
+
+        /* Suprafețe cu rol propriu */
+        #shapeList > div { background-color: #162033; border-color: #293548; }
+        #shapeList > div:hover { background-color: #1c2940; }
+        #shapeList > div.border-amber-300 { border-color: rgba(245, 158, 11, 0.45); }
+        #calcTableHeader, #modalCalcTableHeader { background-color: #131c2e; color: #94a3b8; border-color: #293548; }
+        #calcTableFoot, #modalCalcTableFoot { background-color: #162033; color: #f1f5f9; border-color: #293548; }
+        #calcTableFoot td[id], #modalCalcTableFoot td[id] { color: #fbbf24; }
+        #calcTableFoot td.text-emerald-700, #modalCalcTableFoot td.text-emerald-700 { color: #22d3ee; }
+        #shapeModal > div, #tableModal > div, #formulasModal > div { background-color: #131c2e; border-color: #293548; }
+        [id$=Modal] .bg-white { background-color: #162033; }
+        #contextMenu { background-color: rgba(22, 32, 51, 0.97); border-color: #293548; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+<body class="bg-[#090e1a] text-slate-200 h-screen flex flex-col overflow-hidden">
 
     <!-- Header / Navbar -->
-    <header class="bg-slate-900 text-white px-6 py-3 flex flex-wrap items-center justify-between gap-2 overflow-hidden shadow-md shrink-0 select-none">
+    <header class="bg-[#090e1a] border-b border-[#1e293b] text-white px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 overflow-hidden shadow-md shrink-0 select-none">
         <!-- basis-0 grow: titlul nu forțează trecerea pe rândul 2; butoanele coboară doar dacă nu încap singure -->
         <div class="flex items-center gap-3 min-w-0 shrink basis-0 grow">
-            <div class="p-2 bg-indigo-600 rounded-lg text-white font-bold shrink-0">
+            <div class="p-2 bg-blue-600 rounded-lg text-white font-bold shrink-0">
                 <i class="fa-solid fa-cube text-xl" id="headerIcon"></i>
             </div>
             <!-- min-w-0: fără el blocul nu se îngustează și truncate nu are efect (textul intra sub butoane) -->
             <div class="min-w-0">
-                <h1 class="font-bold text-lg leading-tight whitespace-nowrap truncate" id="headerTitle">Calculator Centru de Masă (CDM 2D)</h1>
+                <div class="flex items-center gap-2 min-w-0">
+                    <h1 class="font-bold text-[15px] uppercase tracking-[0.06em] text-slate-100 leading-tight whitespace-nowrap truncate" id="headerTitle">Calculator Centru de Masă</h1>
+                    <span class="shrink-0 px-1.5 py-px rounded border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 text-[10px] font-bold tracking-wider">v3.0 PRO</span>
+                </div>
                 <p class="text-xs text-slate-400 whitespace-nowrap truncate" id="headerSubtitle">Verificare Analitică & Grafică - Mecanică Tehnică</p>
             </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
             <!-- Mode Switcher (2D / 3D) -->
             <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
-                <button id="btnMode2D" class="px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap bg-indigo-600 text-white transition shadow">
+                <button id="btnMode2D" class="px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap bg-blue-600 text-white transition shadow">
                     <i class="fa-solid fa-shapes mr-1"></i> 2D Mod
                 </button>
                 <button id="btnMode3D" class="px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap text-slate-300 hover:text-white transition">
@@ -81,7 +151,7 @@
             </button>
             
             <button id="btnRecalculate" class="px-2.5 py-1.5 whitespace-nowrap bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Recalculează forțat">
-                <i class="fa-solid fa-arrows-rotate"></i> Recalculare
+                <i class="fa-solid fa-arrows-rotate"></i> Recalculează
             </button>
 
             <button id="btnOpenFormulas" type="button" class="px-2.5 py-1.5 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center" title="Formulele matematice și fizice folosite în aplicație">
@@ -92,7 +162,7 @@
                 <i class="fa-solid fa-download"></i> Salvează
             </button>
             <button id="btnExportPNG" type="button" title="Exportă imagine PNG cu rezultatele" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold rounded-md shadow transition border border-slate-700 flex items-center whitespace-nowrap">
-                <i class="fa-solid fa-camera mr-1"></i> PNG
+                <i class="fa-solid fa-camera mr-1"></i> Export PNG
             </button>
             <button id="btnImportFile" class="px-2.5 py-1.5 whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md shadow transition flex items-center gap-1.5" title="Deschide proiect (.cdm)">
                 <i class="fa-solid fa-folder-open"></i> Deschide
@@ -112,7 +182,7 @@
         <aside class="w-full md:w-96 bg-white border-r border-slate-200 flex flex-col h-full z-10 shrink-0 overflow-x-hidden">
             <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                 <h2 class="font-semibold text-slate-700 text-sm uppercase tracking-wider flex items-center gap-2">
-                    <i class="fa-solid fa-layer-group text-indigo-600"></i> <span id="sidebarShapesTitle">Forme Geometrice 2D</span>
+                    <i class="fa-solid fa-layer-group text-indigo-600"></i> <span id="sidebarShapesTitle">Forme Geometrice 2D</span> <span id="shapeCountLabel" class="text-slate-500 font-medium normal-case tracking-normal tabular-nums">(0 forme)</span>
                 </h2>
                 <button id="btnAddShapeModal" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded shadow transition flex items-center gap-1">
                     <i class="fa-solid fa-plus"></i> Adaugă Formă
@@ -133,39 +203,40 @@
             <div id="shapeList" class="flex-1 min-w-0 overflow-y-auto p-3 space-y-2"></div>
 
             <!-- Global Result Cards -->
-            <div class="p-4 border-t border-slate-200 bg-slate-900 text-white shrink-0">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Rezultate Finale Centru de Masă (C)</h3>
-                <div class="grid grid-cols-2 gap-2 text-center" id="globalResultCardsContainer">
-                    <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700">
-                        <span class="text-xs text-slate-400 block font-medium">x<sub>C</sub> (Orizontal)</span>
-                        <span id="resXc" class="text-lg font-bold text-amber-400">0.0000 m</span>
+            <div class="p-4 border-t border-[#1e293b] bg-[#0b1120] text-white shrink-0">
+                <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-crosshairs text-amber-400"></i> Rezultate Finale Centru de Masă (C)</h3>
+                <!-- 2 coloane în 2D (xC, yC), 3 în 3D / 2D3D (xC, yC, zC): comutat în setMode -->
+                <div class="grid grid-cols-2 gap-2" id="globalResultCardsContainer">
+                    <div class="bg-[#162033] px-2.5 py-2 rounded-lg border border-[#293548] min-w-0">
+                        <span class="text-[11px] text-slate-400 block font-medium truncate">x<sub>C</sub> (Orizontal)</span>
+                        <span id="resXc" class="text-base font-bold text-amber-400 tabular-nums break-all">0.0000 m</span>
                     </div>
-                    <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700">
-                        <span class="text-xs text-slate-400 block font-medium" id="lblYc">y<sub>C</sub> (Vertical)</span>
-                        <span id="resYc" class="text-lg font-bold text-amber-400">0.0000 m</span>
+                    <div class="bg-[#162033] px-2.5 py-2 rounded-lg border border-[#293548] min-w-0">
+                        <span class="text-[11px] text-slate-400 block font-medium truncate" id="lblYc">y<sub>C</sub> (Vertical)</span>
+                        <span id="resYc" class="text-base font-bold text-amber-400 tabular-nums break-all">0.0000 m</span>
                     </div>
-                    <div id="cardZcContainer" class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 hidden">
-                        <span class="text-xs text-slate-400 block font-medium">z<sub>C</sub> (Înălțime)</span>
-                        <span id="resZc" class="text-lg font-bold text-amber-400">0.0000 m</span>
+                    <div id="cardZcContainer" class="bg-[#162033] px-2.5 py-2 rounded-lg border border-[#293548] min-w-0 hidden">
+                        <span class="text-[11px] text-slate-400 block font-medium truncate">z<sub>C</sub> (Înălțime)</span>
+                        <span id="resZc" class="text-base font-bold text-amber-400 tabular-nums break-all">0.0000 m</span>
                     </div>
-                    <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700">
-                        <span class="text-xs text-slate-400 block font-medium" id="lblTotalMetricName">Suma Ariilor (&Sigma; A<sub>i</sub>)</span>
-                        <span id="resTotalArea" class="text-sm font-semibold text-indigo-300">0.0000 m²</span>
+                    <div class="col-span-full flex items-baseline justify-between gap-3 px-2.5 py-1.5 rounded-lg bg-[#162033] border border-[#293548]">
+                        <span class="text-[11px] text-slate-400 font-medium" id="lblTotalMetricName">Suma Ariilor (&Sigma; A<sub>i</sub>)</span>
+                        <span id="resTotalArea" class="text-sm font-semibold text-cyan-300 tabular-nums text-right">0.0000 m²</span>
                     </div>
-                    <div id="cardMassContainer" class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 col-span-2 hidden">
-                        <span class="text-xs text-slate-400 block font-medium">Masa Totală (&Sigma; m<sub>i</sub>)</span>
-                        <span id="resTotalMass" class="text-sm font-semibold text-rose-300">0.0000 kg</span>
+                    <div id="cardMassContainer" class="col-span-full flex items-baseline justify-between gap-3 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 hidden">
+                        <span class="text-[11px] text-amber-200/80 font-medium">Masa Totală (&Sigma; m<sub>i</sub>)</span>
+                        <span id="resTotalMass" class="text-sm font-bold text-amber-300 tabular-nums text-right">0.0000 kg</span>
                     </div>
-                    <div class="bg-slate-800 p-2.5 rounded-lg border border-slate-700 col-span-2">
-                        <span class="text-xs text-slate-400 block font-medium" id="lblMomentsName">Momente Statice</span>
-                        <span id="resMoments" class="text-xs font-mono text-emerald-400 block">S<sub>x</sub>: 0 | S<sub>y</sub>: 0</span>
+                    <div class="col-span-full px-2.5 py-1.5 rounded-lg bg-[#162033] border border-[#293548]">
+                        <span class="text-[11px] text-slate-400 block font-medium" id="lblMomentsName">Momente Statice</span>
+                        <span id="resMoments" class="text-xs font-mono text-emerald-400 block tabular-nums">S<sub>x</sub>: 0 | S<sub>y</sub>: 0</span>
                     </div>
                 </div>
             </div>
         </aside>
 
         <!-- Center Viewport -->
-        <main class="flex-1 flex flex-col bg-slate-200 overflow-hidden relative">
+        <main class="flex-1 flex flex-col bg-[#0c1322] overflow-hidden relative">
             <div class="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs select-none">
                 <button id="btnResetView" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 font-medium transition flex items-center gap-1" title="Centrare Viewport">
                     <i class="fa-solid fa-crosshairs"></i> Centrare
@@ -248,6 +319,14 @@
                     <p>• Click dreapta pe piesă: Opțiuni</p>
                 </div>
                 <div id="drag3DTooltip" class="hidden absolute z-30 pointer-events-none select-none whitespace-nowrap bg-slate-900/85 text-white font-mono text-[11px] px-2 py-1 rounded-md border border-amber-500/60 shadow"></div>
+                <!-- Vederi standard ale camerei (păstrează ținta și distanța curentă) -->
+                <div id="viewGizmo3D" class="absolute top-4 right-4 z-20 flex flex-col gap-0.5 p-1.5 rounded-xl bg-[#0f172a]/90 backdrop-blur-md border border-[#293548] shadow-lg text-[11px] font-semibold select-none" role="group" aria-label="Vederi standard ale camerei">
+                    <span class="px-2 pt-0.5 pb-1 text-[10px] text-slate-500 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-video"></i> Vedere</span>
+                    <button type="button" data-view3d="front" class="px-2 py-1 rounded-md text-left text-slate-300 hover:text-white hover:bg-[#1c2940] transition flex items-center justify-between gap-3">Față <span class="text-[10px] text-slate-500 font-mono">XZ</span></button>
+                    <button type="button" data-view3d="top" class="px-2 py-1 rounded-md text-left text-slate-300 hover:text-white hover:bg-[#1c2940] transition flex items-center justify-between gap-3">Sus <span class="text-[10px] text-slate-500 font-mono">XY</span></button>
+                    <button type="button" data-view3d="side" class="px-2 py-1 rounded-md text-left text-slate-300 hover:text-white hover:bg-[#1c2940] transition flex items-center justify-between gap-3">Lateral <span class="text-[10px] text-slate-500 font-mono">YZ</span></button>
+                    <button type="button" data-view3d="iso" class="px-2 py-1 rounded-md text-left text-slate-300 hover:text-white hover:bg-[#1c2940] transition flex items-center justify-between gap-3">Izometric <span class="text-[10px] text-slate-500 font-mono">3D</span></button>
+                </div>
             </div>
 
             <!-- Bottom Collapsible Calculation Table -->
@@ -295,6 +374,15 @@
     </div>
 
     <!-- Modal: Table Popup (Maximized Table View) -->
+    <!-- Bara de stare: mod, număr de elemente, pas snap, unitate -->
+    <footer id="statusBar" class="h-6 shrink-0 bg-[#080d17] border-t border-[#1e293b] px-4 flex items-center gap-5 text-[11px] text-slate-400 select-none tabular-nums">
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span id="statusMode">Mod 2D</span></span>
+        <span id="statusCount">0 elemente</span>
+        <span id="statusSnap">Snap</span>
+        <span id="statusUnit">Unitate: m</span>
+        <span class="ml-auto text-slate-500">Offline · calcul local</span>
+    </footer>
+
     <div id="tableModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden border border-slate-200">
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
@@ -1031,14 +1119,14 @@
             const is3D = isSpatialMode(mode); // 3D și 2D3D folosesc viewport-ul Three.js
 
             const MODE_UI = {
-                '2D':   { btn: 'btnMode2D',   icon: 'fa-shapes',      title: 'Calculator Centru de Masă (CDM 2D)',        subtitle: 'Verificare Analitică & Grafică - Mecanică Tehnică',  sidebar: 'Forme Geometrice 2D' },
-                '3D':   { btn: 'btnMode3D',   icon: 'fa-cube',        title: 'Calculator Centru de Masă (CDM 3D)',        subtitle: 'Analiză Volumetrică & Vizualizare Spațială 3D',     sidebar: 'Forme Geometrice 3D' },
-                '2D3D': { btn: 'btnMode2D3D', icon: 'fa-layer-group', title: 'Calculator Centru de Masă (Plăci 2D în 3D)', subtitle: 'Analiză Plăci Plane & Tablă Îndoită în Spațiu 3D', sidebar: 'Forme Plane 2D în 3D' }
+                '2D':   { btn: 'btnMode2D',   icon: 'fa-shapes',      title: 'Calculator Centru de Masă', subtitle: 'Verificare Analitică & Grafică · Figuri Plane · Mecanică Tehnică', sidebar: 'Forme Geometrice 2D' },
+                '3D':   { btn: 'btnMode3D',   icon: 'fa-cube',        title: 'Calculator Centru de Masă', subtitle: 'Analiză Volumetrică, Densități & Vizualizare Spațială 3D',         sidebar: 'Forme Geometrice 3D' },
+                '2D3D': { btn: 'btnMode2D3D', icon: 'fa-layer-group', title: 'Calculator Centru de Masă', subtitle: 'Analiză Volumetrică, Plăci Plane & Mecanică Tehnică',              sidebar: 'Forme Plane 2D în 3D' }
             };
             MODES.forEach(m => {
                 document.getElementById(MODE_UI[m].btn).className = m === mode
-                    ? 'px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap bg-indigo-600 text-white transition shadow'
-                    : 'px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap text-slate-300 hover:text-white transition';
+                    ? 'px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap bg-blue-600 text-white transition shadow'
+                    : 'px-3 py-1 rounded-md text-xs font-bold whitespace-nowrap text-slate-400 hover:text-white hover:bg-white/5 transition';
             });
 
             document.getElementById('headerIcon').className = `fa-solid ${MODE_UI[mode].icon} text-xl`;
@@ -1050,6 +1138,9 @@
             document.getElementById('canvasContainer3D').classList.toggle('hidden', !is3D);
 
             document.getElementById('cardZcContainer').classList.toggle('hidden', !is3D);
+            const resultGrid = document.getElementById('globalResultCardsContainer');
+            resultGrid.classList.toggle('grid-cols-3', is3D);
+            resultGrid.classList.toggle('grid-cols-2', !is3D);
             document.getElementById('lblYc').innerHTML = is3D ? 'y<sub>C</sub> (Adâncime)' : 'y<sub>C</sub> (Vertical)';
             const massMode = mode === '3D' && isDensityEnabled;
             document.getElementById('densityToggleBar').classList.toggle('hidden', mode !== '3D');
@@ -1194,7 +1285,7 @@
                 return;
             }
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0xf1f5f9);
+            scene.background = new THREE.Color(0x0c1322);
 
             const w = container.clientWidth || 1, h = container.clientHeight || 1;
             camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 5000); // far mare: grila de 200 × 200 nu e tăiată la zoom-out
@@ -1219,10 +1310,12 @@
             orbitControls.addEventListener('change', onCameraChangeGrid3D);
 
             // Lights
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
             scene.add(ambientLight);
+            // Cer rece deasupra, sol bleumarin dedesubt: fețele laterale rămân lizibile pe fundalul închis
+            scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0b1120, 0.6));
 
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
             dirLight.position.set(10, 20, 15);
             scene.add(dirLight);
 
@@ -1298,8 +1391,10 @@
             const divisions = GRID3D_DIVISIONS;
             const gridSizeMeters = divisions * stepInMeters; // => gridSizeMeters / divisions === stepInMeters
             grid3D = new THREE.Group();
-            const fine = new THREE.GridHelper(gridSizeMeters, divisions, 0xcbd5e1, 0xcbd5e1);
-            const major = new THREE.GridHelper(gridSizeMeters, divisions / 10, 0x94a3b8, 0x94a3b8); // linie principală la fiecare 10 pași
+            const fine = new THREE.GridHelper(gridSizeMeters, divisions, 0xffffff, 0xcbd5e1);
+            const major = new THREE.GridHelper(gridSizeMeters, divisions / 10, 0xffffff, 0xffffff); // linie principală la fiecare 10 pași
+            // Alb translucid pe fundalul #0c1322; liniile principale se suprapun peste cele fine, deci ies mai luminoase
+            [fine, major].forEach(g => { g.material.transparent = true; g.material.opacity = 0.24; g.material.depthWrite = false; });
             fine.position.y = -0.002;
             major.position.y = -0.001; // liniile principale deasupra celor fine
             grid3D.add(fine, major);
@@ -1320,18 +1415,18 @@
         function build3DAxes() {
             const L = 100, group = new THREE.Group();
             const axes = [
-                { dir: new THREE.Vector3(1, 0, 0), pos: 0xdc2626, neg: 0xdc2626, label: 'X' },
-                { dir: new THREE.Vector3(0, 0, 1), pos: 0x2563eb, neg: 0x2563eb, label: 'Y' },
-                { dir: new THREE.Vector3(0, 1, 0), pos: 0x16a34a, neg: 0x15803d, label: 'Z' }
+                { dir: new THREE.Vector3(1, 0, 0), pos: 0xef4444, neg: 0xef4444, label: 'X' },
+                { dir: new THREE.Vector3(0, 0, 1), pos: 0x3b82f6, neg: 0x3b82f6, label: 'Y' },
+                { dir: new THREE.Vector3(0, 1, 0), pos: 0x10b981, neg: 0x10b981, label: 'Z' }
             ];
             const sprite = (text, color, at) => {
                 const c = document.createElement('canvas');
                 c.width = 128; c.height = 64;
                 const ctx = c.getContext('2d');
                 const css = '#' + color.toString(16).padStart(6, '0');
-                // Pastilă albă cu bordură în culoarea axei: linia axei trece pe sub etichetă, nu prin text
-                ctx.shadowColor = 'rgba(15, 23, 42, 0.3)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                // Pastilă închisă cu bordură în culoarea axei: linia axei trece pe sub etichetă, nu prin text
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                 ctx.beginPath(); ctx.roundRect(8, 8, 112, 48, 24); ctx.fill();
                 ctx.shadowColor = 'transparent';
                 ctx.lineWidth = 3; ctx.strokeStyle = css; ctx.stroke();
@@ -1358,7 +1453,8 @@
                 group.add(neg);
                 group.add(sprite('+' + a.label, a.pos, a.dir.clone().multiplyScalar(10)));
             });
-            group.add(sprite('-Z', 0x15803d, new THREE.Vector3(0, -10, 0)));
+            group.add(sprite('-Z', 0x10b981, new THREE.Vector3(0, -10, 0)));
+            group.add(sprite('-Y', 0x3b82f6, new THREE.Vector3(0, 0, -10)));
             return group;
         }
 
@@ -1397,9 +1493,10 @@
         function clear3DSceneMeshes() {
             active3DMeshes.forEach(mesh => {
                 scene.remove(mesh);
-                // traverse: include și copiii (conturul și markerul C_i ale plăcilor din modul 2D3D)
+                // traverse: include și copiii (contururi, markerele C_i, eticheta lui C cu textura ei)
                 mesh.traverse(o => {
                     if (o.geometry) o.geometry.dispose();
+                    if (o.material && o.material.map) o.material.map.dispose();
                     if (o.material) o.material.dispose();
                 });
             });
@@ -1980,12 +2077,12 @@
             const stepInBaseUnits = displayStep / unitFactor;
             const stepInPx = stepInBaseUnits * zoomScale;
 
-            ctx2D.fillStyle = '#fbfbfe';
+            ctx2D.fillStyle = '#0c1322';
             ctx2D.fillRect(0, 0, canvas2D.width, canvas2D.height);
 
             const origin = worldToScreen(0, 0);
 
-            ctx2D.strokeStyle = showLines ? '#c7d2fe' : 'transparent'; // grilă ascunsă: doar axele, valorile și originea
+            ctx2D.strokeStyle = showLines ? 'rgba(255, 255, 255, 0.11)' : 'transparent'; // grilă ascunsă: doar axele, valorile și originea
             ctx2D.lineWidth = 0.8;
 
             const startX = Math.floor(-origin.x / stepInPx) * stepInPx + origin.x;
@@ -2004,7 +2101,7 @@
             const startMajorX = Math.floor(-origin.x / majorStepPx) * majorStepPx + origin.x;
             const startMajorY = Math.floor(-origin.y / majorStepPx) * majorStepPx + origin.y;
 
-            ctx2D.strokeStyle = showLines ? '#a5b4fc' : 'transparent';
+            ctx2D.strokeStyle = showLines ? 'rgba(255, 255, 255, 0.24)' : 'transparent';
             ctx2D.lineWidth = 1.2;
             ctx2D.beginPath();
             for (let x = startMajorX; x < canvas2D.width; x += majorStepPx) {
@@ -2034,25 +2131,25 @@
                 }
             }
 
-            ctx2D.strokeStyle = '#dc2626';
+            ctx2D.strokeStyle = '#ef4444';
             ctx2D.lineWidth = 2;
             ctx2D.beginPath();
             ctx2D.moveTo(origin.x, 0); ctx2D.lineTo(origin.x, canvas2D.height);
             ctx2D.stroke();
 
-            ctx2D.strokeStyle = '#2563eb';
+            ctx2D.strokeStyle = '#3b82f6';
             ctx2D.lineWidth = 2;
             ctx2D.beginPath();
             ctx2D.moveTo(0, origin.y); ctx2D.lineTo(canvas2D.width, origin.y);
             ctx2D.stroke();
 
-            ctx2D.fillStyle = '#1e293b'; ctx2D.font = 'bold 12px Inter, sans-serif';
+            ctx2D.fillStyle = '#cbd5e1'; ctx2D.font = 'bold 12px Inter, sans-serif';
             ctx2D.fillText(`x (${currentUnit})`, canvas2D.width - 45, origin.y - 8);
             // y: coborâtă la 68 px, sub bara plutitoare de controale, cu fundal pentru contrast peste grilă
             const yLabel = `y (${currentUnit})`, yLabelY = 68;
-            ctx2D.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx2D.fillStyle = 'rgba(12, 19, 34, 0.88)';
             ctx2D.fillRect(origin.x + 4, yLabelY - 13, ctx2D.measureText(yLabel).width + 8, 18);
-            ctx2D.fillStyle = '#1e293b';
+            ctx2D.fillStyle = '#cbd5e1';
             ctx2D.fillText(yLabel, origin.x + 8, yLabelY);
             ctx2D.fillText('O (0,0)', origin.x + 6, origin.y + 16);
         }
@@ -2086,11 +2183,11 @@
 
                 createShapePathOnContext2D(ctx2D, s);
                 if (s.sign === 1) {
-                    ctx2D.fillStyle = s.color + '40'; ctx2D.fill();
+                    ctx2D.fillStyle = s.color + '47'; ctx2D.fill(); // ≈ 0.28 opacitate
                     ctx2D.strokeStyle = s.color; ctx2D.lineWidth = 2.5; ctx2D.stroke();
                 } else {
-                    ctx2D.fillStyle = '#ffffff'; ctx2D.fill();
-                    ctx2D.strokeStyle = s.color; ctx2D.lineWidth = 2;
+                    ctx2D.fillStyle = '#0c1322'; ctx2D.fill(); // decupaj: culoarea fundalului
+                    ctx2D.strokeStyle = '#ef4444'; ctx2D.lineWidth = 2;
                     ctx2D.setLineDash([5, 5]); ctx2D.stroke(); ctx2D.setLineDash([]);
                 }
                 if (s.id === hoveredShapeId) { // hover din sidebar / tabel / pânză
@@ -2103,8 +2200,13 @@
                 ctx2D.beginPath(); ctx2D.arc(cPos.x, cPos.y, 4, 0, Math.PI * 2); ctx2D.fill();
 
                 if (showLabels) {
-                    ctx2D.fillStyle = '#0f172a'; ctx2D.font = 'bold 11px Inter, sans-serif';
-                    ctx2D.fillText(`C${labelIndex.get(s.id)}`, cPos.x + 6, cPos.y - 6);
+                    const lbl = `C${labelIndex.get(s.id)}`;
+                    ctx2D.font = 'bold 11px Inter, sans-serif';
+                    ctx2D.fillStyle = '#162033';
+                    ctx2D.beginPath(); ctx2D.roundRect(cPos.x + 5, cPos.y - 19, ctx2D.measureText(lbl).width + 10, 16, 8); ctx2D.fill();
+                    ctx2D.strokeStyle = s.color; ctx2D.lineWidth = 1; ctx2D.stroke();
+                    ctx2D.fillStyle = '#f1f5f9';
+                    ctx2D.fillText(lbl, cPos.x + 10, cPos.y - 7);
                 }
 
                 if (s.locked) {
@@ -2119,7 +2221,11 @@
             if (shapes['2D'].length > 0 && Math.abs(totalArea) > 0.000001) {
                 const xc = sumAx / totalArea, yc = sumAy / totalArea;
                 const globalC = worldToScreen(xc, yc);
-                ctx2D.strokeStyle = '#d97706'; ctx2D.lineWidth = 2.5;
+                ctx2D.fillStyle = 'rgba(245, 158, 11, 0.16)';
+                ctx2D.beginPath(); ctx2D.arc(globalC.x, globalC.y, 16, 0, Math.PI * 2); ctx2D.fill();
+                ctx2D.fillStyle = '#fbbf24'; ctx2D.font = 'bold 13px Inter, sans-serif';
+                ctx2D.fillText('C', globalC.x + 13, globalC.y - 12);
+                ctx2D.strokeStyle = '#f59e0b'; ctx2D.lineWidth = 2.5;
                 ctx2D.beginPath();
                 ctx2D.arc(globalC.x, globalC.y, 8, 0, Math.PI * 2);
                 ctx2D.moveTo(globalC.x - 12, globalC.y); ctx2D.lineTo(globalC.x + 12, globalC.y);
@@ -2212,7 +2318,9 @@
                     mesh.userData.baseEmissive = material.emissive ? material.emissive.getHex() : 0x000000;
                     mesh.userData.baseEmissiveIntensity = material.emissiveIntensity || 0;
                     // C_i: copil al piesei (se mută odată cu ea la drag); poziție locală = centrul calculat − poziția mesh-ului
-                    const ci = makeCiMarker3D(s.sign === -1 ? 0xef4444 : 0x0f172a);
+                    // Contur CAD pe muchiile vii (unghi > 25°); copil al piesei, deci urmează drag-ul
+                    if (s.sign === 1) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 25), new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.35 })));
+                    const ci = makeCiMarker3D(s.sign === -1 ? 0xef4444 : 0xe2e8f0);
                     ci.position.set(props.cx - mesh.position.x, props.cz - mesh.position.y, props.cy - mesh.position.z);
                     mesh.add(ci);
                     addLocalLabel3D(ci, idx);
@@ -2255,18 +2363,53 @@
         }
 
         function makeCdmMarker3D() {
-            const core = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 24), new THREE.MeshBasicMaterial({ color: 0xd97706 }));
-            core.add(ghostOf3D(new THREE.SphereGeometry(1, 16, 16), 0xf59e0b));
+            const core = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 24), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+            core.add(ghostOf3D(new THREE.SphereGeometry(1, 16, 16), 0xfbbf24));
+            // Halou amber vizibil prin piese (fără depthTest)
+            const halo = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 20), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.14, depthTest: false, depthWrite: false }));
+            halo.renderOrder = 19;
+            core.add(halo);
             // Mic reper de axe (±2.6 raze), vizibil subtil prin geometrie
             const L = 2.6;
             const cross = new THREE.LineSegments(
                 new THREE.BufferGeometry().setFromPoints([[-L, 0, 0], [L, 0, 0], [0, -L, 0], [0, L, 0], [0, 0, -L], [0, 0, L]].map(p => new THREE.Vector3(...p))),
-                new THREE.LineBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.45, depthTest: false })
+                new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, depthTest: false })
             );
             cross.renderOrder = 20;
             core.add(cross);
-            core.userData = { isCdmMarker: true };
+            // Eticheta „C (Centru de Masă)” + coordonatele live; copil al markerului: urmează poziția și scara lui
+            const lc = document.createElement('canvas');
+            lc.width = 512; lc.height = 128;
+            const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(lc), depthTest: false, depthWrite: false, transparent: true }));
+            label.scale.set(12, 3, 1);
+            label.position.set(0, 3.8, 0);
+            label.renderOrder = 21;
+            label.userData = { canvas: lc, text: '' };
+            core.add(label);
+            core.userData = { isCdmMarker: true, label };
             return core;
+        }
+
+        // Redesenează textura doar când se schimbă textul (apelat la reconstruire și live la drag)
+        function refreshCdmLabel3D(marker) {
+            const sp = marker.userData.label;
+            if (!sp) return;
+            const p = marker.position; // Three.js (X, Y=z, Z=y) → aplicație (x, y, z)
+            const f = v => convertBaseToDisplay(v, 1).toFixed(3);
+            const text = `(${f(p.x)}; ${f(p.z)}; ${f(p.y)}) ${currentUnit}`;
+            if (sp.userData.text === text) return;
+            sp.userData.text = text;
+            const c = sp.userData.canvas, ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(4, 4, 504, 120, 20); ctx.fill(); ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 34px Segoe UI, sans-serif';
+            ctx.fillText('C (Centru de Masă)', 256, 42);
+            ctx.fillStyle = '#f1f5f9'; ctx.font = '30px Consolas, monospace';
+            ctx.fillText(text, 256, 90);
+            sp.material.map.needsUpdate = true;
         }
 
         function makeCiMarker3D(color) {
@@ -2281,10 +2424,10 @@
             const c = document.createElement('canvas');
             c.width = 128; c.height = 64;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+            ctx.fillStyle = 'rgba(22, 32, 51, 0.94)';
+            ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.roundRect(6, 8, 116, 48, 22); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 32px Segoe UI, sans-serif';
+            ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 32px Segoe UI, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(text, 64, 33);
             const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, depthWrite: false, transparent: true }));
@@ -2306,10 +2449,10 @@
         // inel la sol. Geometriile se creează o dată pe reconstruire; la drag se mută doar vârfurile.
         function updateGlobalCOMProjection(cx, cy, cz, scaleRadius) {
             if (!comProjection3D) {
-                const dashed = (opacity) => new THREE.LineDashedMaterial({ color: 0xea580c, dashSize: 1, gapSize: 0.6, transparent: true, opacity });
+                const dashed = (opacity) => new THREE.LineDashedMaterial({ color: 0xfb923c, dashSize: 1, gapSize: 0.6, transparent: true, opacity });
                 const vertical = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), dashed(0.95));
                 const ground = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3())), dashed(0.6));
-                const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 1, 32), new THREE.MeshBasicMaterial({ color: 0xea580c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
+                const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 1, 32), new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
                 ring.rotation.x = -Math.PI / 2;
                 [vertical, ground].forEach(l => { l.frustumCulled = false; });
                 const group = new THREE.Group();
@@ -2366,7 +2509,10 @@
                 sp.scale.set(r * 7, r * 3.5, 1);
             });
             // Marker în coordonate Three.js (X, Y=z, Z=y) → aplicație
-            if (cdmMarker3D) updateGlobalCOMProjection(cdmMarker3D.position.x, cdmMarker3D.position.z, cdmMarker3D.position.y, globalRadius);
+            if (cdmMarker3D) {
+                updateGlobalCOMProjection(cdmMarker3D.position.x, cdmMarker3D.position.z, cdmMarker3D.position.y, globalRadius);
+                refreshCdmLabel3D(cdmMarker3D);
+            }
         }
 
         // ================= Mod 2D3D: randarea plăcilor =================
@@ -2427,6 +2573,31 @@
         function refreshSnapStepLabel() {
             const opt = document.querySelector('#selGridStep option[value="auto"]');
             if (opt) opt.textContent = `Auto (${Number(snapStepDisplay().toPrecision(6))} ${currentUnit})`;
+            refreshStatusBar();
+        }
+
+        // Română: „20 de forme”, „101 forme”
+        const countRo = (n, one, many) => `${n} ${n === 1 ? one : ((n % 100 === 0 && n > 0) || n % 100 >= 20 ? 'de ' : '') + many}`;
+
+        function refreshStatusBar() {
+            const n = shapes[currentMode].length;
+            const set = (id, t) => { const el = document.getElementById(id); if (el && el.textContent !== t) el.textContent = t; };
+            set('statusMode', `Mod ${{ '2D': '2D', '3D': '3D', '2D3D': '2D în 3D' }[currentMode]}`);
+            set('statusCount', countRo(n, 'element', 'elemente'));
+            set('statusSnap', isSnapEnabled ? `Snap: ${Number(snapStepDisplay().toPrecision(6))} ${currentUnit}` : 'Snap: oprit');
+            set('statusUnit', `Unitate: ${currentUnit}`);
+            set('shapeCountLabel', `(${countRo(n, 'formă', 'forme')})`);
+        }
+
+        // Vederi standard: aceeași țintă și distanță, doar direcția camerei se schimbă (Three.js: Y = z vertical)
+        const VIEW_DIRS_3D = { front: [0, 0, 1], top: [0, 1, 1e-4], side: [1, 0, 0], iso: [1, 1, 1] };
+        function setView3D(view) {
+            if (!camera || !orbitControls || !VIEW_DIRS_3D[view]) return;
+            const t = orbitControls.target;
+            const d = camera.position.distanceTo(t) || 8.66;
+            camera.position.copy(t).add(new THREE.Vector3(...VIEW_DIRS_3D[view]).normalize().multiplyScalar(d));
+            camera.lookAt(t);
+            orbitControls.update();
         }
 
         function refreshSnapButton() {
@@ -2437,6 +2608,7 @@
             b.classList.toggle('bg-slate-100', !isSnapEnabled);
             b.classList.toggle('text-slate-500', !isSnapEnabled);
             b.classList.toggle('hover:bg-slate-200', !isSnapEnabled);
+            refreshStatusBar();
         }
 
         // Puncte cheie ale conturului 2D local (u, v): vârfuri, respectiv centru + capete arc + extremele la ±r
@@ -2540,20 +2712,20 @@
                 const isHole = s.sign === -1;
                 const material = isHole
                     // Decupaj: alb semi-transparent, desenat peste placa coplanară (polygonOffset evită pâlpâirea)
-                    ? new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+                    ? new THREE.MeshBasicMaterial({ color: 0x0c1322, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
                     : new THREE.MeshStandardMaterial({ color: new THREE.Color(s.color), transparent: true, opacity: 0.78, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.05 });
 
                 const mesh = new THREE.Mesh(geometry, material);
                 mesh.quaternion.copy(plateQuaternion2D3D(s));
                 mesh.position.set(...meshPositionFor3D(s));
-                mesh.userData = { shapeId: s.id, isShapeMesh: true, baseColor: isHole ? 0xffffff : null, diag: geometryDiagonal3D(geometry) };
+                mesh.userData = { shapeId: s.id, isShapeMesh: true, baseColor: isHole ? 0x0c1322 : null, diag: geometryDiagonal3D(geometry) };
                 mesh.userData.baseEmissive = material.emissive ? material.emissive.getHex() : 0x000000;
                 mesh.userData.baseEmissiveIntensity = material.emissiveIntensity || 0;
 
                 // Contur CAD + markerul centrului local C_i (copii ai plăcii: se mișcă împreună la drag)
-                const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: isHole ? 0xef4444 : 0x1e293b }));
+                const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 25), new THREE.LineBasicMaterial({ color: isHole ? 0xef4444 : 0xe2e8f0, transparent: true, opacity: isHole ? 1 : 0.5 }));
                 mesh.add(edges);
-                const ci = makeCiMarker3D(isHole ? 0xef4444 : 0x0f172a);
+                const ci = makeCiMarker3D(isHole ? 0xef4444 : 0xe2e8f0);
                 ci.position.set(props.du, props.dv, 0);
                 mesh.add(ci);
                 addLocalLabel3D(ci, idx);
@@ -2823,9 +2995,9 @@
 
         function createDragGuide3D() {
             const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-            const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xd97706 }));
+            const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xf59e0b }));
             line.frustumCulled = false;
-            const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0xd97706, side: THREE.DoubleSide }));
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
             ring.rotation.x = -Math.PI / 2;
             // Markerul de snap: inel luminos, mereu deasupra geometriei, orientat spre cameră
             const snapMark = new THREE.Mesh(new THREE.RingGeometry(0.6, 1, 28), new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, depthTest: false, transparent: true }));
@@ -2952,6 +3124,7 @@
             }
 
             updateUnitLabels();
+            refreshStatusBar();
 
             let totalMetric = 0, sumAx = 0, sumAy = 0, sumAz = 0;
             const is3DMass = currentMode === '3D' && isDensityEnabled; // doar 3D pur cu densitate: CDM ponderat cu masa
@@ -3006,6 +3179,7 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-xs font-bold text-slate-800 block">${escapeHtml(s.name)}</span>
+                                <span class="text-[10px] font-bold text-cyan-400 tabular-nums">· C${idx + 1}</span>
                                 ${lockBadge(s.locked)}
                             </div>
                             <span class="text-[10px] text-slate-500 font-medium block">${refStr}</span>
@@ -3416,6 +3590,7 @@
             showNotification(isSnapEnabled ? 'Snap ACTIVAT (Ctrl în drag = liber)' : 'Snap DEZACTIVAT (Ctrl în drag = snap)');
         });
         document.getElementById('btnResetView').addEventListener('click', resetView);
+        document.querySelectorAll('[data-view3d]').forEach(b => b.addEventListener('click', () => setView3D(b.dataset.view3d)));
 
         document.getElementById('btnMaximizeTable').addEventListener('click', openTableModal);
         document.getElementById('btnCloseTableModal').addEventListener('click', closeTableModal);
@@ -3842,9 +4017,9 @@
             const out = document.createElement('canvas');
             out.width = src.width; out.height = src.height + band;
             const ctx = out.getContext('2d');
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+            ctx.fillStyle = '#0c1322'; ctx.fillRect(0, 0, out.width, out.height);
             ctx.drawImage(src, 0, 0);
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, src.height, out.width, band);
+            ctx.fillStyle = '#090e1a'; ctx.fillRect(0, src.height, out.width, band);
 
             const txt = (id) => document.getElementById(id).innerText.trim();
             const modeName = { '2D': '2D', '3D': '3D', '2D3D': '2D în 3D' }[currentMode];
